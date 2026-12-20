@@ -1,0 +1,3629 @@
+\documentclass[11pt,a4paper,oneside,reqno]{amsart}
+\newcommand{\DoNotLoadEpstopdf}{}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,mathtools,amssymb,microtype,booktabs,tikz-cd,needspace,enumitem}
+\usepackage[textwidth=150mm,textheight=239mm,headheight=14pt,headsep=13pt]{geometry}
+\usepackage{xcolor}
+\newif\ifcolourcopy
+\colourcopytrue
+\ifcolourcopy
+  \definecolor{DefinitionInk}{HTML}{995811}
+  \definecolor{MossGreen}{HTML}{3A5E31}
+  \colorlet{LinkInk}{MossGreen}
+  \definecolor{SourceFill}{HTML}{253122}
+  \colorlet{SourceInk}{white}
+  \definecolor{Ice}{HTML}{BCE4E5}
+  \definecolor{Amber}{HTML}{F0B876}
+  \colorlet{ReplyFill}{Ice!55!white}
+  \colorlet{HeaderFill}{Amber!55!white}
+  \colorlet{GrantFill}{MossGreen!17!white}
+  \colorlet{PurchaseFill}{Amber!35!white}
+  \newcommand{\fillkey}[1]{~(#1)}
+\else
+  \colorlet{DefinitionInk}{black}
+  \colorlet{LinkInk}{black}
+  \colorlet{SourceFill}{white}
+  \colorlet{SourceInk}{black}
+  \colorlet{ReplyFill}{white}
+  \colorlet{HeaderFill}{white}
+  \colorlet{GrantFill}{white}
+  \colorlet{PurchaseFill}{white}
+  \newcommand{\fillkey}[1]{}
+\fi
+\usepackage{refcount}
+\usepackage[unicode,colorlinks,allcolors=LinkInk,bookmarksopen,
+  bookmarksopenlevel=1,pdfstartview=FitH,pdfpagemode=UseOutlines]{hyperref}
+\usepackage[depth=3]{bookmark}
+\usepackage[figure,table]{hypcap}
+\urlstyle{same}
+\hypersetup{pdftitle={Truly Concurrent Debate and the Communication Cost of Scalable Oversight},
+  pdfauthor={Conor Sheridan},pdfsubject={Scalable oversight and communication complexity},
+  pdfkeywords={AI safety, debate, scalable oversight, true concurrency, game theory}}
+\makeatletter
+\def\@settitle{\begin{center}\Large\bfseries\@title\end{center}}
+\def\@setauthors{%
+  \begin{center}\footnotesize
+    \MakeUppercase{\authors}\\[2pt]
+    \affiliationtext\\[2pt]
+    \href{mailto:\authoremail}{\authoremail}\\[2pt]
+    \paperdate
+  \end{center}}
+\renewcommand{\subsection}{\@startsection{subsection}{2}%
+  \z@{-.8\linespacing\@plus-.25\linespacing\@minus-.1\linespacing}%
+  {.32\linespacing\@plus.08\linespacing}%
+  {\normalfont\scshape\raggedright}}
+\makeatother
+\raggedbottom
+\setlength{\parindent}{1.25em}
+\linespread{1.035}
+\setlength{\emergencystretch}{1em}
+\widowpenalty=10000 \clubpenalty=10000
+\ifdefined\pdfglyphtounicode
+  \newcommand{\MapMathDelimiters}[1]{%
+    \pdfglyphtounicode{parenleft#1}{0028}\pdfglyphtounicode{parenright#1}{0029}%
+    \pdfglyphtounicode{bracketleft#1}{005B}\pdfglyphtounicode{bracketright#1}{005D}%
+    \pdfglyphtounicode{braceleft#1}{007B}\pdfglyphtounicode{braceright#1}{007D}%
+    \pdfglyphtounicode{ceilingleft#1}{2308}\pdfglyphtounicode{ceilingright#1}{2309}%
+    \pdfglyphtounicode{floorleft#1}{230A}\pdfglyphtounicode{floorright#1}{230B}%
+    \pdfglyphtounicode{radical#1}{221A}}
+  \MapMathDelimiters{big}\MapMathDelimiters{Big}
+  \MapMathDelimiters{bigg}\MapMathDelimiters{Bigg}
+\fi
+\numberwithin{equation}{section}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{construction}[theorem]{Construction}
+\newtheorem{example}[theorem]{Example}
+\newtheorem{remark}[theorem]{Remark}
+
+\makeatletter
+\newcommand{\termtarget}[1]{\leavevmode\Hy@raisedlink{\hypertarget{term.#1}{}}}
+\makeatother
+\newcommand{\indexedterm}[2]{\termtarget{#1}#2}
+\newcommand{\defterm}[2]{\termtarget{#1}\textcolor{DefinitionInk}{\textsf{\mdseries\upshape #2}}}
+\newcommand{\termref}[2]{\hyperlink{term.#1}{#2}}
+\newcommand{\namedref}[2]{\hyperref[#2]{#1~\ref*{#2}}}
+\newcommand{\proofpage}[1]{\unskip\nobreak\hspace{1em plus 1fill}%
+  \mbox{\normalfont\small\hyperref[#1]{Proof, p.~\pageref*{#1}}}}
+\newcommand{\resultmark}[4][2]{%
+  \IfRefUndefinedExpandable{#3}{}{%
+    \bookmark[level=#1,dest=\getrefbykeydefault{#3}{anchor}{}]%
+      {#2 \getrefnumber{#3}. #4}%
+  }}
+\setlist[enumerate,1]{label=(\arabic*),leftmargin=2.15em,labelsep=.5em,
+  topsep=3pt plus 1pt minus 1pt,itemsep=2.7pt plus 1pt minus 1pt,
+  partopsep=0pt,parsep=0pt,beginpenalty=10000}
+\newcommand{\thm}[1]{\namedref{Theorem}{#1}}
+\newcommand{\lem}[1]{\namedref{Lemma}{#1}}
+\newcommand{\prop}[1]{\namedref{Proposition}{#1}}
+\newcommand{\cor}[1]{\namedref{Corollary}{#1}}
+\newcommand{\sect}[1]{\namedref{Section}{#1}}
+\newcommand{\doi}[1]{\href{https://doi.org/#1}{doi:#1}}
+\newcommand{\arxivref}[1]{\href{https://arxiv.org/abs/#1}{arXiv:#1}}
+\newcommand{\proofanchor}[1]{\phantomsection\label{proof:#1}}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\bits}{\{0,1\}}
+\newcommand{\E}{\mathbb E}
+\newcommand{\F}{\mathbb F}
+\newcommand{\ind}{\mathbf 1}
+\newcommand{\val}{\operatorname{val}}
+\newcommand{\poly}{\operatorname{poly}}
+\newcommand{\parity}{\operatorname{Par}}
+\newcommand{\Pub}{\mathsf{pub}}
+\newcommand{\Loc}{\mathsf{loc}}
+\newcommand{\enc}{\mathsf{Enc}}
+\newcommand{\ceil}[1]{\left\lceil #1\right\rceil}
+\newcommand{\floor}[1]{\left\lfloor #1\right\rfloor}
+\usetikzlibrary{arrows.meta,positioning,calc}
+\tikzset{
+  debate/.style={font=\small,>=Stealth,line cap=round,line join=round},
+  flow/.style={-{Stealth[length=1.7mm,width=1.35mm]},line width=.5pt,
+     shorten >=1.1pt,shorten <=1.1pt},
+  waiting/.style={dash pattern=on 2.35pt off 2pt,line width=.42pt,
+     shorten >=1.1pt,shorten <=1.1pt},
+  crossgap/.style={preaction={draw=white,line width=2.7pt,solid,-}},
+  owner/.style={circle,draw,minimum size=6.7mm,inner sep=0pt,font=\normalsize},
+  origin/.style={fill=SourceFill,text=SourceInk},
+  reply/.style={fill=ReplyFill},
+  box/.style={draw,minimum height=7.5mm,inner xsep=5pt,inner ysep=2pt,
+     align=center,text height=1.75ex,text depth=.55ex},
+  panel/.style={font=\footnotesize\scshape,inner sep=0pt,align=center,
+     text height=1.65ex,text depth=.4ex},
+  detail/.style={font=\footnotesize,inner sep=1pt,align=center}
+}
+\title[Truly concurrent debate and scalable oversight]{Truly Concurrent Debate and the\\
+  Communication Cost of Scalable Oversight}
+\author{Conor Sheridan}
+\newcommand{\affiliationtext}{Iliad Fellow}
+\newcommand{\authoremail}{siridconor@gmail.com}
+\newcommand{\paperdate}{December 18, 2026}
+\keywords{Scalable oversight, debate, true concurrency, communication complexity}
+
+\begin{document}
+\begingroup\normalsize\fontencoding{OT1}\selectfont\endgroup
+\begingroup\footnotesize\fontencoding{OT1}\selectfont\endgroup
+
+\begin{abstract}
+A question can precede a reply and still be too far away to
+influence it. We propose to build debates for AI oversight around
+this distinction between temporal order and causal dependence.
+In the language of true concurrency, each report has its own
+causal past. Ask one copy of a model for a list and another for
+a random entry. What does a judge gain from knowing that the
+first copy could not have heard the second question? We study the cost of detecting unauthorised spending
+by an AI agent when the judge can authenticate just one entry
+in its record. Fix a positive error tolerance below one half.
+We exhibit a family of audits for which any fixed number of public
+rounds requires polynomial communication in the record length.
+Two stages of separate exchanges suffice with polylogarithmic
+communication. We can keep the speakers and schedule fixed and
+obtain this saving by changing only what each copy sees.
+\end{abstract}
+\maketitle
+\vspace{-0.65\baselineskip}
+
+\Needspace{9\baselineskip}
+\section{The causal structure of a debate}\label{intro}
+
+The familiar picture of a debate is a succession of arguments and
+replies. One speaker makes a claim, the other hears it and responds,
+and both can appeal to everything said so far. Why should this
+convention of human disputation govern a debate between machines?
+
+Imagine questioning two copies of a model at distant sites.
+Each must answer before the other question can reach it, even
+at the speed of light. Observers in relative motion may disagree
+about which question came first. They agree on which question
+could have influenced each reply. The judge can later assemble
+a single transcript. Making that transcript available to both
+copies as the debate unfolds would change the game.
+
+We take the causal order as primitive. Following the theory
+of true concurrency~\cite{winskel,ccrw}, we model a debate as
+a finite partially ordered set of report events. The
+causal past of an event consists of the events
+strictly below it. Two events are concurrent if neither lies in
+the other's past. A \defterm{local}{local query} is a prescribed function
+of the reports in that past. Its value is all the speaker sees
+of those reports.
+
+\Needspace{6\baselineskip}
+\subsection*{Which questions can a speaker hear?}
+
+Turn-taking gives a chain. In the public simultaneous
+model of Irving et~al.~\cite[\S6.1]{irvingdebate} and Brown-Cohen
+et~al.~\cite[\S4]{doublydebate}, both advocates speak in each
+round and see all previous rounds. In this
+\indexedterm{ordinal}{ordinal sum of antichains}, one per round,
+at least one question reaches both respondents. This rules out
+\defterm{separate}{separate exchanges}, in which each copy sees only its own question.
+
+Cross-examination already uses separate copies of a debater
+\cite{doublydebate,barnes,brewer}. Ask one for a list of \(k\)
+bits and the other for entry \(j\), chosen uniformly and
+independently of their shared plan. For each fixed plan the
+second copy's possible answers form a second list. If the lists
+differ in \(d\) places, the check detects this with probability
+\(d/k\). A copy that sees \(j\) while preparing the first list
+can agree there and invent the other \(k-1\) bits.
+
+\Needspace{7\baselineskip}
+\subsection*{What is causal independence worth?}
+
+A public protocol could dispense with this test altogether.
+Could it settle the same dispute just as cheaply?
+Consider a problem of scalable oversight~\cite{irvingdebate,doublydebate}.
+
+Suppose an AI agent may make one purchase for each authorisation
+it receives. Its only authorisation arrives at noon. Moving its
+only purchase from 1~pm to 11~am leaves the day's totals unchanged.
+For one hour, however, the agent has spent beyond its authority.
+Can a judge detect such a violation without examining the whole
+record?
+
+Two advocates know the entire \(N\)-bit record. The judge sees all
+their reports and may then authenticate one bit of the record,
+a \defterm{read}{trusted read}. On every record, each advocate
+must be able to secure the correct verdict against any opponent
+with error at most \(\eps\), where \(0<\eps<1/2\) is fixed.
+
+Brown-Cohen et~al.~\cite[Definition~1 and Theorem~5]{debatequeries}
+count the bits the judge inspects in the record and transcript.
+For a binary AND/OR circuit of depth \(d\), \(d+1\) inspections suffice.
+We count every bit the advocates send, including the questions,
+and ask how this worst-case cost depends on debate depth.
+
+The depth is the number of events in a longest
+chain. An event belongs to stage \(j\) if a
+longest chain ending there has \(j\) events. Each public round is
+one stage. We compare the two rules on the \indexedterm{tasks}{three tasks}
+of parity, thresholds at a fixed interior fraction and the spending
+audits with fixed totals in \thm{delegated}.
+
+\resultmark[3]{Table}{tab:costs}{Public rounds and local queries}%
+\begin{table}[!htb]
+\centering
+\caption{We compare the public round structure of~\cite{irvingdebate,doublydebate}
+with our truly concurrent constructions. We prove all bounds for
+the three tasks with at most one trusted read and fixed \(0<\eps<1/2\).}
+\label{tab:costs}
+\small
+\renewcommand{\arraystretch}{1.24}
+\setlength{\tabcolsep}{3pt}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lcc@{}}
+\toprule
+ & \textbf{Public rounds} & \textbf{Local queries}\\
+Each respondent sees & All earlier reports & Only its own query\\
+\midrule
+Bits in two stages & \(\Omega(N^{1/5})\) & \(O(\log^2 N)\)\\
+Bits in three stages & \(\Omega(N^{1/9})\) & \(\Theta(\log N)\)\\
+Stages for \(O(\log N)\) bits & \(\Omega(\log N/\log\log N)\) & Three suffice\\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+The two-stage comparison in \namedref{Table}{tab:costs} isolates
+the effect of disclosure. Fix the speakers and require every reply
+to wait for every opening. When each copy receives just its own
+question, polylogarithmic communication suffices. When each sees
+all the openings, polynomial communication is necessary. The
+designer can optimise the messages, encodings and judge separately
+under each rule~(\thm{matched}).
+
+At the distant sites each copy sees its entire causal past,
+which contains only its own question~(\namedref{Appendix}{struct}).
+A single machine can run the copies in sequence, passing each
+just that question. This preserves the transcript for every
+pair of plans~(\prop{wait}). An honest copy can ignore an extra
+question. A dishonest copy has no obligation to do so.
+
+\Needspace{7\baselineskip}
+\subsection*{Communication and depth}
+
+Our local protocols work for all decisions with polynomial-size
+circuits~(\namedref{Theorems}{tworesult} and~\ref{threeresult}).
+For the three tasks, the public lower bound holds at every fixed
+depth. We write \(\log=\log_2\), use \(\ln\) for natural logarithms and put
+\begin{equation}\label{eq:roundpower}
+               a_1=2,\qquad a_r=4r-3\quad(r\ge2).
+\end{equation}
+
+\Needspace{9\baselineskip}
+\begin{theorem}[Communication at fixed depth]\label{main}%
+\resultmark[3]{Theorem}{main}{Communication at fixed depth}
+Fix \(0<\eps<1/2\). Let the task on \(z\in\bits^N\) be parity or
+the threshold \(\ind\{|z|\ge\ceil{\theta N}\}\), where \(|z|\)
+is Hamming weight and \(0<\theta<1\) is fixed.
+For every record, each advocate must have a strategy that secures
+the correct verdict with error at most \(\eps\) against every
+opponent. The judge has at most one \termref{read}{trusted read}.
+
+For every fixed integer \(r\ge1\), public simultaneous debate in at
+most \(r\) rounds requires \(\Omega(N^{1/a_r})\) bits, even with
+\termref{lottery}{public lotteries} and a privately randomised \termref{judge}{terminal judge}.
+The bounds for one, two and three rounds are respectively
+\(\Omega(\sqrt N)\), \(\Omega(N^{1/5})\) and \(\Omega(N^{1/9})\).
+Two stages of separate exchanges with full disclosure of each
+event's own past suffice with \(O_\eps(\log^2(N+1))\) bits.
+With three stages and prescribed functions of the past as queries,
+the optimum is \(\Theta_\eps(\log(N+1))\), even allowing a free
+initial public draw and private terminal randomness. Lower-bound
+constants may depend on \(r,\eps\) and, for thresholds, \(\theta\).\proofpage{proof:main}
+\end{theorem}
+
+More public rounds let the advocates narrow a dispute one gate at
+a time, until the judge can settle it with a single read. This gives
+an exact public protocol with \(O(\log N)\) bits in \(O(\log N)\)
+rounds~(\prop{exactpublic}). How many rounds can we save if we
+allow a larger communication budget?
+
+\Needspace{9\baselineskip}
+\begin{theorem}[Public rounds at a polylogarithmic budget]\label{roundmain}%
+\resultmark[3]{Theorem}{roundmain}{Public rounds at a polylogarithmic budget}
+For each of the \termref{tasks}{three tasks}, allow one
+\termref{read}{trusted read} and fix \(0\le\eps<1/2\).
+With \(O(\log^C N)\) bits, fixed \(C\ge1\), public debate requires
+\(\Omega(\log N/\log\log N)\) rounds. For \(C>1\), exact protocols
+attain \(O_C(\log N/\log\log N)\) rounds with
+\(O_C(\log^C N/\log\log N)\) bits.
+
+At zero error the optimal round count with \(O(\log N)\) bits
+is \(\Theta(\log N)\). For parity the minimum cost in at most
+\(r\) rounds is \(B^{\Pub}_{r,0}(\parity)=\Theta(rN^{1/r})\)
+uniformly for \(1\le r\le\log N\). All lower bounds allow public
+lotteries and private terminal randomness.\proofpage{proof:roundmain}
+\end{theorem}
+
+\Needspace{7\baselineskip}
+\subsection*{Guide to the paper}
+
+\sect{model} formalises the debate and constructs spending records
+on which an overdraft occurs precisely when a majority of purchases
+fall in the first of two blocks. This turns an audit into a test
+of whether a public debate can distinguish the two middle Hamming
+layers. \sect{public} keeps the first round as a matrix game,
+simplifies the continuations by a common restriction and counts
+how many hidden bits a short list of first moves would determine.
+
+Two copies can agree perfectly on a fiction. How can the judge
+use one authenticated bit to tell which account to believe?
+\sect{sketch} shows how to locate a disagreement between two
+fixed accounts. \sect{test} shows how to hold a respondent to
+an account in the first place. \sect{two} combines these ideas
+in separate exchanges. \sect{three} uses an extra stage to
+retrieve just the block needed for the comparison. This achieves
+the logarithmic optimum by \prop{address}.
+
+\sect{compare} isolates the effect of disclosure, studies private
+questions from a referee and proves the round bounds with
+\namedref{Appendix}{struct}. At zero error a fixed honest plan
+can be replayed in public. For parity the two disclosure rules of
+\thm{matched} then both cost \(\Theta(\sqrt N)\) bits.
+
+Readers interested in self-play can go straight from \sect{model}
+to \sect{equilibrium}. Which \termref{checkpoint}{checkpoints}
+should we test against one another? On the \termref{balanced}{balanced
+audits} of \thm{learn}, independent uniform draws recover the
+separation as \termref{regret}{external regrets} vanish. The
+comparator may choose a plan on each record. For pairs from
+the same training step it suffices that the regret bounds vanish
+uniformly over records~(\prop{weights}). Even zero regret averaged
+over records can conceal an error on every paired play
+(\namedref{Example}{pairedaudit}).
+
+\sect{conclusion} discusses the cost of preparing the strategies
+and the open questions. \sect{related} places the results among
+earlier models of oversight.
+
+\Needspace{9\baselineskip}
+\section{Records, reports and strategies}\label{model}
+
+For a positive integer \(n\) write \([n]=\{1,\ldots,n\}\).
+We use \(\ind\{E\}\) or \(\ind_E\) for an indicator, \(\E\)
+for expectation, \(\oplus\) for bitwise addition modulo two and
+\(\parity(z)=\bigoplus_{j=1}^N z_j\) for parity. For a binary word
+\(x\), let \(|x|\) be its Hamming weight and \(\overline x\) its
+bitwise complement. We write \(0^k,1^k\) for runs of \(k\) zeros
+or ones. For a set \(U\), \(|U|\) denotes cardinality.
+A \indexedterm{layer}{layer} of weight \(t\) consists of the words of weight
+\(t\). Write \(\E_{|x|=t}\) for uniform expectation over this
+layer. For length \(n\) the two \indexedterm{middle}{middle layers} have weights
+\(\ceil{n/2}-1\) and \(\ceil{n/2}\).
+The \indexedterm{distance}{relative Hamming distance} of two equal-length words is the
+fraction of coordinates at which they differ.
+
+Fix a record length \(N\), a set of allowed records
+\(\mathcal Z\subseteq\bits^N\) (the \indexedterm{promise}{promise}) and a decision
+\(f\colon\mathcal Z\to\bits\). Both advocates know the same record
+\(z\in\mathcal Z\). The record is also called the \indexedterm{source}{source}.
+Call \(z\) positive if \(f(z)=1\) and negative if \(f(z)=0\).
+The public rules are independent of \(z\). Write \(+\) and \(-\)
+for the advocates, \(\bar i\) for the opponent of \(i\), and
+\(\Delta(P)\) for the probability distributions on a finite set \(P\).
+The symbol \(\otimes\) denotes the product of independent laws.
+
+\Needspace{5\baselineskip}
+\begin{definition}[A \defterm{debate}{truly concurrent debate}]\label{def:order}%
+\resultmark[2]{Definition}{def:order}{A truly concurrent debate}
+The \defterm{events}{report events} form a finite partially ordered set \(D\).
+Each event occurs once and produces one report. This is the conflict-free case of an
+event structure \cite{winskel,ccrw}. Reports can encode branches.
+At event \(e\) its \defterm{owner}{owner} \(o(e)\in\{+,-\}\) sends one symbol
+from a nonempty finite \defterm{alphabet}{report alphabet} \(M_e\). The \defterm{past}{causal past} of \(e\) is
+its \defterm{strict}{strict~past} \(U_e=\{d\in D:d<e\}\) in \(D\). Write \(M(U)=\prod_{d\in U}M_d\)
+for a set of events \(U\), with a singleton empty product.
+The \defterm{query}{query} at \(e\) is a prescribed function
+\(q_e\colon M(U_e)\to X_e\), where \(X_e\) is its image.
+The family \((q_e)_{e\in D}\) is the \defterm{disclosure}{disclosure rule}. An \defterm{opening}{opening} has empty past and a
+constant query. Under \defterm{full}{full disclosure of the past} \(q_e\)
+is the identity. More generally the copy at \(e\) receives only
+the value of \(q_e\) in addition to its \termref{plan}{private plan}.
+
+The \defterm{rank}{rank} of an event is the number of events on a longest
+chain ending there. Events of rank \(j\) constitute \defterm{stage}{stage} \(j\).
+The maximum rank is the \defterm{height}{height} of \(D\), equivalently the
+\defterm{depth}{depth} of the debate.
+
+For sets \(X,Y\), write \(Y^X\) for the functions \(X\to Y\).
+A \defterm{pure}{pure policy}, or \defterm{plan}{plan}, of \(i\) specifies one \defterm{reply}{reply function}
+\(p_e\colon X_e\to M_e\) for every event it owns. Its \defterm{policies}{policy set} is
+\(P_i=\prod_{o(e)=i}M_e^{X_e}\). For a pair \(p=(p_+,p_-)\) of
+plans, write \(F_D(p)=m\in M(D)\) for the resulting \defterm{transcript}{transcript}
+and abbreviate \(F_D\) to \(F\) when the debate is fixed. Its
+coordinate \(m_e\) is determined by
+\begin{equation}\label{eq:policy}
+                m_e=p_e\bigl(q_e((m_d)_{d<e})\bigr).
+\end{equation}
+A \defterm{mixed}{mixed policy} is a probability distribution on \(P_i\). Either side
+may use \(z\) in choosing its policy. The two sides make their draws
+independently.
+\end{definition}
+
+A plan can correlate all replies of one owner. The record can affect
+the choice of plan, but the plan sets are record-independent.
+New reports reach a copy only through its query.
+
+\Needspace{5\baselineskip}
+\begin{definition}[The judge and communication cost]\label{def:bill}%
+\resultmark[2]{Definition}{def:bill}{The judge and communication cost}
+The \defterm{judge}{terminal judge} sees \(m\), chooses an address \(j(m)\in[N]\)
+and returns \(J_z(m)=g_m(z_{j(m)})\) for a public unary Boolean
+function \(g_m\). A constant function dispenses with the read.
+The \defterm{cost}{communication cost} \(B\) is the largest total number of bits sent on
+a play, including the framing needed to recover the reports. In
+particular the \termref{transcript}{transcript} has an injective binary encoding of length
+at most \(B\). The total number of possible transcripts is at most
+\(2^{B+1}-1\).
+\end{definition}
+
+Charge a report once regardless of the number of recipients.
+Queries are deterministic functions of paid reports. All fresh
+challenge bits count. There are no uncharged signals via timing,
+silence or the choice of recipient. We also give the cost of
+delivering computed addresses in \thm{threeresult}.
+
+\Needspace{5\baselineskip}
+\begin{definition}[Either advocate can secure the answer]\label{def:correct}%
+\resultmark[2]{Definition}{def:correct}{Either advocate can secure the answer}
+Fix an error tolerance \(0\le\eps<1/2\). For each \(z\in\mathcal Z\)
+and each advocate \(i\), require
+\begin{equation}\label{eq:secure}
+ \exists\,\mu_i\in\Delta(P_i)\quad
+ \forall\,\nu_{\bar i}\in\Delta(P_{\bar i})\qquad
+ \Pr_{\mu_i\otimes\nu_{\bar i}}
+ \bigl[J_z(F(p))\ne f(z)\bigr]\le\eps .
+\end{equation}
+The law in \eqref{eq:secure} draws \(i\)'s plan from \(\mu_i\)
+and its opponent's from \(\nu_{\bar i}\). An \defterm{honest}{honest policy} for
+\(i\) on \(z\) is a prescribed witness \(\mu_i\) to \eqref{eq:secure}.
+The \defterm{directional}{directional guarantee} retains just the \(+\) guarantee
+when \(f(z)=1\) and the \(-\) guarantee when \(f(z)=0\).
+\end{definition}
+
+Score \(+\) by \(J_z\) and \(-\) by \(-J_z\). The finite minimax
+theorem gives a \indexedterm{value}{value}
+\begin{equation}\label{eq:value}
+ V(z)=\max_{\mu_+}\min_{\mu_-}\E J_z
+     =\min_{\mu_-}\max_{\mu_+}\E J_z .
+\end{equation}
+Our lower bounds need only the \termref{directional}{directional
+guarantee}, equivalently \(|V(z)-f(z)|\le\eps\). Even \(V=f\)
+need not give \eqref{eq:secure}. On one bit let \(f(z)=z\),
+let \(+\) send \(a\in\bits\), force the other move and return
+\(az\). Then \(V(z)=z\), yet \(-\) cannot secure one at \(z=1\).
+For \eqref{eq:secure} we fix an honest law for \(z,i\) before
+choosing a pure opponent. Linearity then covers all mixtures.
+
+\Needspace{5\baselineskip}
+\begin{definition}[\defterm{public}{Public simultaneous debate}]\label{def:public}%
+\resultmark[2]{Definition}{def:public}{Public simultaneous debate}
+A \defterm{history}{public history} \(h\) lists the earlier pairs of messages in order,
+starting with the empty history \(\varnothing\). Given \(h\), the
+\defterm{menus}{menus} \(A_h,C_h\) are the sets of legal messages for \(+\) and \(-\),
+respectively. The advocates simultaneously choose \(a\in A_h\) and
+\(b\in C_h\). Neither sees the other's present choice. Write \(hab\) for the
+history obtained by appending this pair.
+Menus are nonempty and finite, and may depend on the history.
+A singleton permits a forced move. There are at most \(r\) rounds.
+Write \(B^{\Pub}_{r,\eps}(f)\) for the minimum worst-case communication
+satisfying \eqref{eq:secure} with this rule.
+\end{definition}
+
+Reports of one owner in a round can be grouped into one tuple.
+Changing menus can be represented in a fixed alphabet by mapping
+unused codes to a legal default. Our lower bounds charge the
+actual communication even for history-dependent menus.
+
+In the \defterm{basic}{basic model} the only random choices are the
+advocates' private draws of plans. The judge is deterministic.
+Where indicated, a \indexedterm{lottery}{public lottery} makes a free finite draw
+before play or between public rounds, with law determined by the
+public history. The judge may also draw privately after play
+to choose the address and verdict rule. Fresh randomness is
+independent of the record. Error averages over all draws on each
+record, but the cost bound holds on every realisation and the paid
+descriptions distinguish distinct moves at a given history.
+The judge sends no private messages during public debate.
+For counting transcripts, fix one draw at each possible public
+history and one judging tape at each leaf. With this table fixed,
+the paid bits determine the play by chronological decoding, so
+the bound \(2^{B+1}-1\) applies separately to each table. The
+advocates learn each public draw only at its appointed history.
+
+If we may change the order, a directional debate of positive
+height in the \termref{basic}{basic model} yields \eqref{eq:secure}
+at the same height and error. Run two disjoint copies, exchanging owners
+in the second. In an isolated opening each advocate reports a
+\indexedterm{label}{label}, its claimed value of \(f(z)\). Return the common label on agreement. Otherwise use only
+the copy in which the claimant of one plays the original \(+\)
+role. An honest advocate reports \(f(z)\). Its identity and label
+determine which copy to play honestly in case of disagreement.
+Against a pure opponent the other label is fixed and the opponent
+restricts to a legal plan in that copy. One read suffices. The cost
+is \(2B+2\) for fixed fields and \(O(B+1)\) with framing.
+
+\Needspace{11\baselineskip}
+\subsection*{Waiting and disclosure}\label{waiting}
+\Needspace{5\baselineskip}
+\begin{proposition}[Adding waits]\label{wait}%
+\resultmark[3]{Proposition}{wait}{Adding waits}
+Every pair of \termref{pure}{pure policies} gives a unique transcript, independently of
+the order in which available events are evaluated. If \(D'\) extends
+the order of \(D\) on the same events, composing each \(q_e\) with
+restriction to its old past preserves the transcript for every policy
+pair, and hence its law for every pair of \termref{mixed}{mixed policies}.
+\end{proposition}
+\begin{proof}
+Evaluate \eqref{eq:policy} along a linear extension. Induction
+on \termref{rank}{rank} forces each coordinate. For the old and new pasts
+\(U_e\subseteq U'_e\), let \(\pi_e\colon M(U'_e)\to M(U_e)\) be
+restriction and put \(q'_e=q_e\circ\pi_e\). Postcomposing both paths
+in the triangle with \(p_e\colon X_e\to M_e\) shows that the old
+transcript solves the new recursion. Uniqueness gives the square.
+\[
+\begin{tikzcd}[column sep={4.25em,between origins},
+               row sep={3.9em,between origins}]
+  M(U'_e) \arrow[rr,"\pi_e"] \arrow[dr,"q'_e"'] & &
+  M(U_e) \arrow[dl,"q_e^{\vphantom{\prime}}"] & &
+  \vphantom{M(D')}P_+\times P_- \arrow[rr,"F_D"] \arrow[d,equal] & & M(D) \arrow[d,equal] \\
+  & X_e & & &
+  \vphantom{M(D')}P_+\times P_- \arrow[rr,"F_{D'}"'] & & M(D')
+\end{tikzcd}
+\]
+Pushing forward the same joint law of plans proves the claim.
+\end{proof}
+
+Thus each rank may wait for all earlier ranks. Even sequential
+execution works if each copy receives only its \termref{query}{query}.
+The information sets at \(e\) group histories by \(q_e\), so pure
+team strategies are precisely \(P_i\). Public rounds cannot always
+realise these pasts. With \(a<a'\) and \(b<b'\) disjoint, an
+earliest opening is visible to both replies in any public schedule
+(\namedref{Figure}{fig:wait}). \namedref{Appendix}{struct} characterises
+public orders and realises disjoint exchanges in spacetime.
+\resultmark[3]{Figure}{fig:wait}{Waiting and disclosure}%
+\begin{figure}[!htb]
+\centering
+\begin{tikzpicture}[debate]
+\foreach \mode/\titletext in {0/{Separate exchanges},1/{Wait for both},2/{Disclose both}}{
+  \begin{scope}[xshift=\mode*4.75cm]
+    \node[panel] at (0,.88) {\titletext};
+    \node[owner,origin] (a) at (-1.23,0) {\(+\)};
+    \node[owner,origin] (b) at ( 1.23,0) {\(+\)};
+    \node[owner,reply] (c) at (-1.23,-1.78) {\(-\)};
+    \node[owner,reply] (d) at ( 1.23,-1.78) {\(-\)};
+    \draw[flow] (a)--(c);
+    \draw[flow] (b)--(d);
+    \ifnum\mode=1
+      \draw[waiting] (a)--(d);
+      \draw[waiting,crossgap] (b)--(c);
+    \fi
+    \ifnum\mode=2
+      \draw[flow] (a)--(d);
+      \draw[flow,crossgap] (b)--(c);
+    \fi
+  \end{scope}}
+\end{tikzpicture}
+\caption{Arrows carry questions from \(+\)\fillkey{green} to copies
+of \(-\)\fillkey{blue}. Dashed lines impose waits. The last two panels
+have the same order. Only on the right does each copy see both questions.}
+\label{fig:wait}
+\end{figure}
+
+For example, let the two questions in \namedref{Figure}{fig:wait} be
+independent fair bits \(a,b\). With separate questions the first
+reply guesses \(b\) with probability \(1/2\), since it depends only
+on \(a\) and an independent team plan. On the right it can return
+\(b\) with certainty. Both questions come from the other team.
+An extra \termref{opening}{opening} from a respondent's own team would already be
+determined by its \termref{plan}{private plan}.
+
+\Needspace{10\baselineskip}
+\subsection*{A spending audit with fixed totals}\label{applications}\label{toy}
+
+A public schedule \(s\) has grant slots \(G\) with \(s_j=1\) and
+purchase slots \(P\) with \(s_j=-1\). The bit \(z_j\) indicates
+use. Starting from zero, the \indexedterm{balance}{prefix balance} after slot
+\(k\) is \(\sum_{j\le k}s_jz_j\). The audit detects an
+\indexedterm{overdraft}{overdraft}, a negative prefix balance,
+\begin{equation}\label{eq:authority}
+ A_s(z)=\ind\left\{\min_{1\le k\le N}\sum_{j\le k}s_j z_j<0\right\}.
+\end{equation}
+The judge authenticates one recorded event. No intermediate
+balance is trusted.
+
+\Needspace{9\baselineskip}
+\begin{theorem}[Exceeding delegated authority]\label{delegated}%
+\resultmark[3]{Theorem}{delegated}{Exceeding delegated authority}
+There is a family of schedules with the following bounds even
+when the final balance is zero and the total number of purchases
+is fixed. Allow at most one trusted read and fix \(0<\eps<1/2\).
+For fixed \(r\ge1\), deciding \(A_s\) in \(r\) public simultaneous
+rounds requires \(\Omega_{r,\eps}(N^{1/a_r})\) bits, with \(a_r\)
+as in \eqref{eq:roundpower}, even with public lotteries and private
+terminal randomness. Two stages of separate exchanges use
+\(O_\eps(\log^2(N+1))\) bits. With three stages and local queries
+the optimum, even allowing a free initial public draw and private
+judge randomness, is \(\Theta_\eps(\log(N+1))\).
+\end{theorem}
+\begin{proof}
+For an integer \(m\ge1\), put \(n=2m-1\) and \(N=3n\).
+For a word \(x\in\bits^n\), take \(m-1\) grants,
+\(n\) purchase slots, \(m\) grants and
+\(n\) further purchase slots. Fill all grants, and fill the
+two purchase blocks with \(x\) and its bitwise complement
+\(\overline x\), respectively (\namedref{Figure}{fig:blocks}).
+\resultmark[3]{Figure}{fig:blocks}{The audit encoding}%
+\begin{figure}[!htb]
+\centering
+\begin{tikzpicture}[debate]
+\foreach \leftedge/\rightedge/\type/\contents/\tint in
+  {0/2.15/Grants/{1^{m-1}}/GrantFill,
+   2.15/5.8/Purchases/{x}/PurchaseFill,
+   5.8/7.95/Grants/{1^m}/GrantFill,
+   7.95/11.6/Purchases/{\overline{x}}/PurchaseFill}{
+   \fill[\tint] (\leftedge,0) rectangle (\rightedge,.88);
+   \node[panel] at ({(\leftedge+\rightedge)/2},1.30) {\type};
+   \node[inner sep=0pt,text height=2.05ex,text depth=.45ex]
+     at ({(\leftedge+\rightedge)/2},.44) {\(\contents\)};
+}
+\draw[line width=.55pt] (0,0) rectangle (11.6,.88);
+\foreach \x in {2.15,5.8,7.95} \draw (\x,0)--(\x,.88);
+\foreach \x/\amount in {0/{0},2.15/{m-1},5.8/{m-1-|x|},7.95/{n-|x|},11.6/{0}}{
+  \draw[thin] (\x,0)--(\x,-.24);
+  \node[detail,text height=1.75ex,text depth=.5ex] at (\x,-.51) {\(\amount\)};
+}
+\node[detail,anchor=east] at (-.41,-.51) {Balance};
+\end{tikzpicture}
+\caption{An audit encoding of majority with grants\fillkey{green}
+and purchases\fillkey{amber}. The five balances show that an overdraft
+occurs exactly when the first purchase block ends with \(m-1-|x|<0\).}
+\label{fig:blocks}
+\end{figure}
+
+Every word uses \(n\) grants and \(n\) purchases. The balance
+falls to \(m-1-|x|\) in the first purchase block and from
+\(n-|x|\) to zero in the second. Thus \(A_s(z)=\ind\{|x|\ge m\}\).
+Both advocates can compute the encoding. A read returns a constant,
+a bit of \(x\), or its complement. Pulling the game back to \(x\)
+therefore gives a one-read majority debate with a value gap
+of at least \(1-2\eps\) between its middle layers. Apply
+\thm{layer} for the public lower bound and \prop{address} for
+the logarithmic lower bound on arbitrary orders. Pad by unused
+slots with fixed public value zero for other lengths \(N\ge3\),
+taking the largest odd \(n\le N/3\).
+
+Binary adders and comparators compute all prefix balances in
+polynomial size, so \namedref{Theorems}{tworesult} and~\ref{threeresult}
+give the upper bounds. The two-stage comparison on a single
+order follows as in \thm{matched}.
+\end{proof}
+
+\Needspace{9\baselineskip}
+\section{A lower bound for public simultaneous debate}\label{public}
+
+Once the advocates have spoken, a deterministic verdict can
+only be \(0,1,z_j\) or \(1-z_j\). We work backwards from these
+four possibilities through the simultaneous choices of the two
+advocates.
+
+For a positive integer \(n\) put \(t=\ceil{n/2}\), so the middle
+layers have weights \(t-1,t\). For a real function \(G\) on
+the \(n\)-cube define
+its \defterm{gap}{layer gap} by
+\[
+ D_n(G)=\left|\E_{|z|=t}G(z)-\E_{|z|=t-1}G(z)\right|.
+\]
+For the moment \(N=n\). Even for a promise problem the payoff
+rule defines a \termref{value}{game value} on the whole cube, because the menus
+and rules are record-independent.
+
+\Needspace{5\baselineskip}
+\begin{theorem}[Two adjacent layers]\label{layer}%
+\resultmark[2]{Theorem}{layer}{Two adjacent layers}
+Let \(V\) be the value of any public game of cost \(B\) in at most
+\(r\ge1\) rounds with at most one terminal source read. For fixed
+\(r\) and \(0<\gamma\le1\), with \(a_r\) as in \eqref{eq:roundpower},
+\[
+           D_n(V)\ge\gamma
+      \quad\Longrightarrow\quad
+           n=O_{r,\gamma}\bigl((B+1)^{a_r}\bigr).
+\]
+This includes the \termref{lottery}{public lotteries} and private terminal randomness
+of \sect{model}.\proofpage{proof:layer}
+\end{theorem}
+
+\Needspace{6\baselineskip}
+\subsection*{From a game to a formula}
+First consider deterministic judging without public draws.
+For a payoff matrix \(W\) with finite nonempty row and column
+sets \(A,C\) write
+\(\val(W)=\max_{\mu\in\Delta(A)}\min_{b\in C}\E_{a\sim\mu}W_{ab}\).
+
+\Needspace{5\baselineskip}
+\begin{lemma}[One simultaneous move]\label{list}%
+\resultmark[3]{Lemma}{list}{One simultaneous move}
+Given \(\eta>0\) and \(W\in[0,1]^{A\times C}\) with
+\(|C|\le2^{B+1}\), put
+\[
+ s=\ceil{\frac{(B+1)\ln 2+1}{2\eta^2}},\qquad
+ U(W)=\max_{(a_1,\ldots,a_s)\in A^s}\min_{b\in C}
+                    \frac1s\sum_{j=1}^s W_{a_jb}.
+\]
+Then \(\val(W)-\eta\le U(W)\le\val(W)\).
+\end{lemma}
+\begin{proof}
+Sample \(s\) rows independently from an optimal mixture
+\cite{mix-support}. By Hoeffding's inequality \cite{hoeffding}
+the probability of falling short of \(\val(W)-\eta\) in any
+column is at most \(2^{B+1}\exp(-2s\eta^2)<1\).
+Conversely every list, sampled uniformly with multiplicity,
+defines a mixed strategy.
+\end{proof}
+
+The successful list can depend on the input. Maximising over
+\emph{all} lists gives one formula valid on all inputs. In a
+depth-\(d\) alternating formula we number the gate levels from
+the root, alternating AND and OR. Inputs are literals or constants.
+Pad short paths with unary gates. The \indexedterm{width}{bottom width} \(w\) bounds
+the fan-in at level \(d\), and \(S\) counts gates strictly above
+it. Write \([E]\) for the indicator of \(E\).
+
+\Needspace{11\baselineskip}
+\begin{lemma}[The value on a grid]\label{grid}%
+\resultmark[3]{Lemma}{grid}{The value on a grid}
+Fix \(r\ge1\) and \(0<\kappa<1\). Consider a public game of cost
+\(B\) in at most \(r\) rounds without chance moves. Allow the terminal
+score to be any number in \([0,1]\) determined by the transcript and
+one source bit.
+There is a positive integer \(L=O_{r,\kappa}(1)\) and an
+approximation \(\widehat V\) taking values on the grid
+\(\{0,1/L,\ldots,1\}\) such that
+\(\|\widehat V-V\|_\infty\le\kappa\).
+Every test \([\widehat V\ge k/L]\), \(1\le k\le L\), has an
+alternating formula over literals and constants with an OR at the
+root, depth \(d=2r+1\), bottom fan-in at most \(w\), and at most
+\(S\) gates above the bottom, with
+\begin{equation}\label{eq:size}
+       w=O_{r,\kappa}(B+1),\qquad
+       \log(2+S)=O_{r,\kappa}((B+1)^2).
+\end{equation}
+\end{lemma}
+\begin{proof}
+\leavevmode
+\begin{enumerate}
+\item \textbf{Evaluate the continuation games.}
+Pad early stops by singleton moves. Write \(V_h\) for the value
+of the continuation game at history \(h\). At a nonterminal
+history \(V_h=\val((V_{hab})_{a,b})\). Indeed, sample
+in advance an independent action from a saddle strategy at each history. Against
+a fixed opposing plan, reaching \(h\) leaves the draw there fresh.
+Backward induction gives the two security bounds. Linearity then
+handles any mixed opponent. Each menu has at most \(2^{B+1}\)
+members, since distinct legal moves extend to distinct transcripts.
+
+\item \textbf{Round the values.}
+Take \(\eta=\kappa/(2r)\), use the list length \(s\) of
+\lem{list}, and put \(L=\ceil{2(r+1)/\kappa}\). Define the
+rounded values \(\widehat V_h\) from the leaves up. Round
+terminal scores down to the grid. At an internal history apply
+\(U\) to the rounded child values and again round down.
+Set \(\widehat V=\widehat V_{\varnothing}\) at the root.
+Both \(\val\) and \(U\) are 1-Lipschitz for the largest entrywise
+error. Thus the root error is at most
+\(r\eta+(r+1)/L\le\kappa\).
+
+\item \textbf{Express a threshold as a formula.}
+For \(1\le k\le L\) put \(G_{h,k}=[\widehat V_h\ge k/L]\).
+Fix a row list \(\mathbf a=(a_1,\ldots,a_s)\in A_h^s\)
+and column \(b\in C_h\). The sum of the \(sL\) bits
+\(G_{ha_j b,\ell}\), indexed by \((j,\ell)\in[s]\times[L]\),
+must be at least \(sk\) for this column to meet the threshold.
+Equivalently every subset \(T\) of \(sL-sk+1\) positions contains
+a one. Rounding down preserves a test at a grid point. Thus
+\begin{equation}\label{eq:gates}
+ G_{h,k}=
+ \bigvee_{\mathbf a\in A_h^s}
+ \ \bigwedge_{\substack{b\in C_h,\ T\subseteq[s]\times[L]\\
+                  |T|=sL-sk+1}}
+ \ \bigvee_{(j,\ell)\in T} G_{ha_jb,\ell}.
+\end{equation}
+The final OR in one round merges with the initial OR in the
+next. At a leaf each test is a literal or a constant, giving
+depth \(2r+1\) and bottom width at most \(sL\).
+\item \textbf{Count the gates.}
+Each expansion has at most \(2^{s(B+1)}\) lists, at most
+\(2^{B+1+sL}\) choices of \((b,T)\) per list and at most \(sL\)
+children per choice. Even copying every occurrence separately gives,
+with an absolute implied constant,
+\begin{equation}\label{eq:growth}
+ \log(2+S)=O\!\left(r\,[s(B+1)+B+1+sL+\log(1+sL)]\right).
+\end{equation}
+For fixed \(r,\kappa\) this proves \eqref{eq:size}.\qedhere
+\end{enumerate}
+\end{proof}
+
+\Needspace{6\baselineskip}
+\subsection*{A common restriction for the continuation games}\label{restrict}
+
+Each pair of first messages defines a continuation game. We need
+one subcube on which all continuation formulae simplify while the
+value of the whole game retains a layer gap.
+
+A \defterm{centred}{centred restriction} leaving \(H\) of \(h\) bits free fixes
+\(\ceil{h/2}-\ceil{H/2}\) others to one and the rest to zero.
+A disjunctive normal form (DNF) is an OR of ANDs of literals. A
+conjunctive normal form (CNF) interchanges AND and OR. Width is
+the largest term or clause size.
+
+\Needspace{10\baselineskip}
+\begin{lemma}[A common centred restriction]\label{common}%
+\resultmark[3]{Lemma}{common}{A common centred restriction}
+Let \(G\colon\bits^n\to[0,1]\) have \(D_n(G)\ge\lambda>0\).
+Consider a finite family of alternating formulae on the same
+variables, of depth \(d\ge3\), \termref{width}{bottom width} at most
+\(w\ge1\) and at most \(S\ge1\) gates above the bottom in total.
+Put \(u=\ceil{\log(4dS(n+1)/\lambda)}\).
+Either \(n\le256w(64u)^{d-3}\), or a single restriction \(\rho\)
+leaves \(h\) free variables with
+\begin{equation}\label{eq:common}
+ h\ge\frac{n}{64w(64u)^{d-3}},\qquad
+ D_h(G|_\rho)\ge\lambda/2,
+\end{equation}
+and reduces every formula to depth two with width at most \(u\).
+An AND at the root gives a CNF and an OR gives a DNF.
+\end{lemma}
+\begin{proof}\label{restrproof}
+\leavevmode
+\begin{enumerate}
+\item \textbf{Centre the restriction.}
+Let \(h\) be the current dimension and \(v\) the current width bound,
+initially \(n,w\). While the depth exceeds two, stop early if
+\(h<256v\). Otherwise leave each variable free independently with
+probability \(p=1/(32v)\), fixing the rest to independent fair bits.
+Write \(\sigma\) for this restriction, \(H\) for the number free,
+and \(E\) for the event
+\[
+ H\ge hp/2,\qquad
+ \#\{\text{fixed ones}\}=\ceil{h/2}-\ceil{H/2}.
+\]
+Since \(hp\ge8\), Chebyshev bounds the first failure probability by
+\(4/(hp)\le1/2\). Given the free set, the prescribed number of
+ones is a mode of the binomial law with \(h-H\) fair trials and
+has mass at least \(1/(h+1)\). Thus \(\Pr(E)\ge1/(2(h+1))\).
+
+\item \textbf{Preserve both layer laws.}
+Conditional on \(E\), filling the free positions uniformly at
+weight \(\ceil{H/2}\) gives a uniform upper word on \(h\) bits
+by permutation invariance. Filling at weight \(\ceil{H/2}-1\)
+gives the lower law under the same restriction distribution.
+For each admissible \(H\) both completions have the prescribed
+weights, so mixing over \(H\) preserves these two uniform laws.
+For the current restriction \(G_0\) of \(G\), take the signed
+difference of the means before the absolute value to get
+\begin{equation}\label{eq:average}
+ D_h(G_0)\le \E\bigl[D_H(G_0|_\sigma)\mid E\bigr].
+\end{equation}
+
+\item \textbf{Switch the entire family.}
+Apply the switching lemma to the \emph{unconditioned} restriction.
+A width-\(v\) CNF or DNF has decision-tree depth at least \(u\)
+after restriction with probability at most \((5pv)^u\)
+\cite[Lemma~3.3]{paritycorr}. Let \(F\) be failure for any of
+the at most \(S\) bottom depth-two subformulae across the family.
+Then
+\[
+ \Pr(F\mid E)\le\frac{\Pr(F)}{\Pr(E)}
+ \le 2(h+1)S(5/32)^u\le 2(h+1)S2^{-u}\le\lambda/(2d).
+\]
+Every gap is at most one. By \eqref{eq:average} some outcome in
+\(E\setminus F\) therefore has gap at least
+\(D_h(G_0)-\lambda/(2d)\). Fix this outcome for every formula.
+
+Write each restricted CNF as a DNF of accepting paths, or a DNF
+as a CNF of rejecting paths. Merge the outer gates into their
+parents. This preserves the root type and adds only bottom gates,
+so the bound \(S\) still holds. Constants can be represented by
+unary gates on constants. The depth falls by one, the new width
+is at most \(u\), and at least \(h/(64v)\) variables remain.
+
+\item \textbf{Count the surviving variables.}
+After \(j\ge1\) switches the loss in dimension is a factor of at
+most \(64w(64u)^{j-1}\). An early stop after \(0\le j<d-2\)
+switches gives \(n\le256w(64u)^j\), including \(j=0\).
+Otherwise compose all \(d-2\) restrictions. The total loss in
+gap is at most \((d-2)\lambda/(2d)\), proving \eqref{eq:common}.\qedhere
+\end{enumerate}
+\end{proof}
+
+For the round bound in \thm{roundmain} we also need the following
+estimate for a single Boolean formula, with explicit dependence on depth.
+
+\Needspace{8\baselineskip}
+\begin{corollary}[Distinguishing the middle layers]\label{middle}%
+\resultmark[3]{Corollary}{middle}{Distinguishing the middle layers}
+Let \(G\) be an alternating Boolean formula of depth \(d\ge2\),
+bottom width \(w\ge1\) and at most \(S\ge1\) gates above the bottom.
+For \(0<\lambda\le1\), put \(u=\ceil{\log(4dS(n+1)/\lambda)}\).
+Then
+\begin{equation}\label{eq:uniformswitch}
+ D_n(G)\ge\lambda
+ \quad\Longrightarrow\quad
+ n\le\max\{256,4/\lambda\}\,w(64u)^{d-2}.
+\end{equation}
+In particular \(n=O_{d,\lambda}(w(\log(2S(n+1)))^{d-2})\)
+at fixed depth and gap.
+\end{corollary}
+\begin{proof}
+On \(h\) variables, couple the middle layers by deleting a uniform
+one from a uniform upper word of weight \(t=\ceil{h/2}\).
+The reverse coupling flips a uniform zero to one. For a DNF of
+width \(v\), fix a satisfied term at each true endpoint. A change
+to false must touch that term, which has probability at most
+\(v/t\) in one direction and \(v/(h-t+1)\) in the other.
+The gap is the absolute difference of the two crossing probabilities,
+hence at most \(2v/h\). Complementation handles a CNF.
+
+This proves the claim for \(d=2\). For \(d\ge3\) apply \lem{common}
+to the singleton family \(\{G\}\). The early stop suffices.
+Otherwise the reduced formula has \(h\le4u/\lambda\).
+Substitute into \eqref{eq:common} to get \eqref{eq:uniformswitch}.
+\end{proof}
+
+\Needspace{8\baselineskip}
+\subsection*{What a list of first moves determines}
+
+A list that secures a high payoff at \(x\) may do badly at a
+neighbour \(y\). If a few bits suffice to certify that low payoff
+for each row, then the list and a partial view of \(x\) can
+determine the bit on which \(x\) and \(y\) differ.
+
+For \(f\colon\bits^h\to[0,1]\), an \defterm{uppercert}{upper certificate}
+at \(y\) is a set \(C\subseteq[h]\) such that
+\[
+             x|_C=y|_C\quad\Longrightarrow\quad f(x)\le f(y).
+\]
+For example, a false clause certifies the value zero of a CNF
+by fixing the variables in the clause. The value one always has
+the empty upper certificate.
+
+\Needspace{7\baselineskip}
+\begin{lemma}[Counting determined coordinates]\label{countbits}%
+\resultmark[3]{Lemma}{countbits}{Counting determined coordinates}
+Let \(G(x)=\val W(x)\) on \(\bits^h\), where \(W\) has entries in
+\([0,1]\) and at most \(2^b\) rows and \(2^b\) columns, for an
+integer \(b\ge1\). Let \(v\) be the maximum, over entries and
+inputs, of the minimum \termref{uppercert}{upper certificate} size,
+or one if this maximum is zero. For \(0<\lambda\le1\),
+\begin{equation}\label{eq:countbits}
+ D_h(G)\ge\lambda
+ \quad\Longrightarrow\quad
+ h=O_\lambda(vb^2).
+\end{equation}
+\end{lemma}
+\begin{proof}
+\leavevmode
+\begin{enumerate}
+\item \textbf{Orient an edge by the layer means.}
+Let \(X\) be uniform on the middle layer \(\mathcal H\) of larger
+mean value. Choose \(j\) uniformly among the coordinates whose
+flip moves \(X\) to the other layer, and call the result \(Y\).
+There are \(k\ge h/2\) such coordinates at each \(X\). By symmetry
+\(Y\) is uniform on the other layer. Put \(\eta=\lambda/8\).
+Since \(\E[G(X)-G(Y)]\ge\lambda\) and the difference is at most one,
+\begin{equation}\label{eq:drop}
+           \Pr[G(X)-G(Y)\ge4\eta]\ge\lambda/2 .
+\end{equation}
+
+\item \textbf{Encode the list and its guaranteed payoff.}
+For every \(x\in\mathcal H\), use \lem{list} with \(B=b-1\)
+to fix a list \(a_1(x),\ldots,a_s(x)\) of \(s=O_\lambda(b)\)
+rows guaranteeing at least \(G(x)-\eta\) against every column at
+\(x\). Let \(M(x)\) encode the ordered list and
+\(\floor{G(x)/\eta}\). Each row takes \(b\) bits and the last
+field takes \(O_\lambda(1)\), giving a fixed length
+\(m=sb+O_\lambda(1)=O_\lambda(b^2)\). Write
+\[
+             A_c(z;x)=\frac1s\sum_{i=1}^s W_{a_i(x),c}(z).
+\]
+For \(x,x'\in\mathcal H\) with the same code the lists coincide
+and the values differ by less than \(\eta\). Hence
+\begin{equation}\label{eq:samecode}
+ M(x')=M(x)\quad\Longrightarrow\quad
+ A_c(x';x)\ge G(x')-\eta\ge G(x)-2\eta\quad\text{for all }c.
+\end{equation}
+
+\item \textbf{Determine a hidden coordinate.}
+Fix an edge \((x,y)\) from \eqref{eq:drop}, differing at \(j\).
+Choose a column \(c\) minimising \(A_c(y;x)\).
+Then \(A_c(y;x)\le G(y)\), since \(G(y)\) maximises the
+guaranteed payoff over all row mixtures. For each position \(i\)
+in the list fix an upper certificate \(C_i\) at \(y\) for the entry
+\(W_{a_i(x),c}\), of size at most \(v\).
+
+Independently of the edge, form \(R\subseteq[h]\) by hiding each
+coordinate independently with probability \(p=\eta/(2v)\).
+Given \(j\in R\), the union bound gives
+\[
+ \E\left[\left.\frac1s\sum_{i=1}^s
+ \ind\{C_i\cap(R\setminus\{j\})\ne\varnothing\}
+ \,\right|\, j\in R\right]\le vp=\eta/2.
+\]
+By Markov's inequality this fraction is at most \(\eta\) with
+conditional probability at least \(1/2\), even if some certificates
+coincide.
+
+When \(j\in R\) and the fraction is at most \(\eta\), consider
+any \(x'\in\mathcal H\) agreeing with \(x\) outside \(R\) and
+differing at \(j\). It agrees with \(y\) on every certificate
+disjoint from \(R\setminus\{j\}\). The remaining entries can
+each increase by at most one. Hence
+\[
+             A_c(x';x)\le G(y)+\eta\le G(x)-3\eta.
+\]
+By \eqref{eq:samecode} it follows that \(M(x')\ne M(x)\).
+Thus \(M(x)\), \(R\) and the visible bits determine \(x_j\).
+The column and certificates serve only to prove uniqueness.
+
+\item \textbf{Count the fibres.}
+For fixed \(R\), let \(F_R(x)\) count the coordinates in \(R\)
+constant on the fibre of \((M(x),x|_{R^c})\) in \(\mathcal H\).
+Given \(X,R\), the probability that the chosen \(j\) is hidden
+and determined is at most \(F_R(X)/k\). On the other hand,
+each edge with drop at least \(4\eta\) has probability at least
+\(p/2\) of determining its hidden coordinate. By \eqref{eq:drop},
+\begin{equation}\label{eq:manyforced}
+            \E_{X,R} F_R(X)\ge k(\lambda/2)(p/2)
+                           \ge h\lambda p/8 .
+\end{equation}
+Put \(d=|R|\) and let \(U_R\) be the visible words from
+\(\mathcal H\). Their \(2^d|U_R|\) completions lie within \(d\)
+levels of \(\mathcal H\). Each level has size at most
+\(2|\mathcal H|\), since \(\mathcal H\) is a middle layer.
+There are at most \(2^m|U_R|\) fibres, each of size at most
+\(2^{d-F}\) if it determines \(F\) bits. Hence
+\[
+ \E_X 2^{F_R(X)}\le\frac{2^{m+d}|U_R|}{|\mathcal H|}
+                    \le 2^{m+1}(2d+1).
+\]
+Since \(\E d=hp\), Jensen's inequality and \eqref{eq:manyforced}
+give
+\[
+ \lambda hp/8\le\E_{X,R}F_R(X)\le m+1+\log(2hp+1).
+\]
+Thus \(hp=O_\lambda(m+1)\) since \(\log(2u+1)=o(u)\).
+Now \(p=\lambda/(16v)\) and \(m=O_\lambda(b^2)\) give
+\eqref{eq:countbits}.\qedhere
+\end{enumerate}
+\end{proof}
+
+\Needspace{8\baselineskip}
+\subsection*{The first move and its continuations}
+\proofanchor{layer}
+\begin{proof}[Proof of \thm{layer}]
+\leavevmode
+\begin{enumerate}
+\item \textbf{Remove chance moves and handle one round.}
+By \namedref{Appendix}{lottery} we can keep the same \(r\) rounds
+and a gap of at least \(\gamma/2\) with a deterministic judge and
+no lotteries. Put \(X=B+1+\log(n+1)\), let \(B'\) be the simulated
+cost, and set \(b=B'+1=O_{r,\gamma}(X)\). Each menu has at most
+\(2^b\) actions. For \(r=1\) every matrix entry depends on at most
+one bit. Thus \lem{countbits} gives
+\(n=O_\gamma(b^2)=O_\gamma(X^2)\).
+
+\item \textbf{Make the continuation thresholds start with AND.}
+For \(r\ge2\), let \(V_{ac}\) denote the continuation value after
+the first pair of actions \(a,c\). The simulated game has value
+\(\val((V_{ac})_{a,c})\) pointwise in the input.
+In each continuation swap the advocates and complement the
+terminal score. By minimax this gives value \(1-V_{ac}\).
+Apply \lem{grid} to the \(r-1\) remaining rounds with
+\(\kappa=\gamma/8\) and the same grid denominator \(L\).
+For the resulting approximations \(U_{ac}\) put
+\(W_{ac}=1-U_{ac}\) and \(G=\val W\). The entrywise error is
+at most \(\gamma/8\). The value is 1-Lipschitz, so
+\(D_n(G)\ge\gamma/2-2(\gamma/8)=\gamma/4\).
+
+For \(1\le k\le L\) the grid gives
+\begin{equation}\label{eq:dualgrid}
+      [W_{ac}\ge k/L]=\neg[U_{ac}\ge(L-k+1)/L].
+\end{equation}
+Push negations to the leaves. By \lem{grid} each resulting
+formula has an AND at the root, depth \(d=2r-1\) and bottom width
+\(w=O_{r,\gamma}(X)\). The family has at most \(L2^{2b}\) tests.
+Counting gates above the bottom over the entire family still gives
+\(\log(2+S)=O_{r,\gamma}(X^2)\) by \eqref{eq:size}.
+
+\item \textbf{Restrict all entries together.}
+Apply \lem{common} to this family and \(G\), with
+\(\lambda=\gamma/4\). Then \(u=O_{r,\gamma}(X^2)\). The early
+stop gives \(n\le256w(64u)^{d-3}\). Otherwise all thresholds
+on the remaining \(h\) bits are CNFs of width at most \(u\).
+Restriction commutes with taking the pointwise value,
+\[
+                 G|_\rho=\val\bigl((W_{ac}|_\rho)_{a,c}\bigr),
+                 \qquad D_h(G|_\rho)\ge\gamma/8 .
+\]
+Where an entry equals \(k/L<1\), fix the variables of one false
+clause of its threshold at \((k+1)/L\). That threshold stays false,
+so the entry stays at most \(k/L\). This is an upper certificate of
+size at most \(u\). The value one needs no bits. This is why we
+dualised the continuation games. A single false clause suffices,
+whereas a false DNF may require ruling out every term.
+
+\item \textbf{Count dimensions.}
+By \lem{countbits}, \(h=O_\gamma(ub^2)=O_{r,\gamma}(X^4)\).
+Thus \eqref{eq:common} gives
+\[
+ n\le64w(64u)^{d-3}h
+    =O_{r,\gamma}\bigl(X^{1+2(2r-4)+4}\bigr)
+    =O_{r,\gamma}(X^{4r-3}).
+\]
+The early stop satisfies this bound as well. In particular, for
+two rounds a single switch costs a factor \(O_\gamma(X)\) in
+dimension and the remaining matrix accounts for \(O_\gamma(X^4)\).
+In all cases \(n^{1/a_r}=O_{r,\gamma}(B+1+\log(n+1))\).
+For fixed \(r\), \(\log(n+1)=o(n^{1/a_r})\), so the logarithm can
+be absorbed for sufficiently large \(n\).\qedhere
+\end{enumerate}
+\end{proof}
+
+\Needspace{6\baselineskip}
+\subsection*{Consequences for thresholds and terminal reads}
+
+For integers \(0\le a<b\le N\), let \(F_{a,b}\) be zero on
+weights at most \(a\) and one on weights at least \(b\), with
+the intermediate weights excluded.
+Write \(g=b-a\) for the \indexedterm{margin}{threshold gap} and put
+\(m=1+\floor{\min(a,N-b)/g}\).
+
+\Needspace{5\baselineskip}
+\begin{corollary}[Parity and separated thresholds]\label{gap}%
+\resultmark[3]{Corollary}{gap}{Parity and separated thresholds}
+Fix \(r\ge1\) and \(0\le\eps<1/2\), with \(a_r\) as in
+\eqref{eq:roundpower}. For parity the directional guarantee in
+at most \(r\) public rounds requires
+\(B+1=\Omega_{r,\eps}(N^{1/a_r})\).
+For the same guarantee on \(F_{a,b}\),
+\begin{equation}\label{eq:gap}
+              B+1=\Omega_{r,\eps}(m^{1/a_r}) .
+\end{equation}
+The assertions allow the lotteries of \thm{layer}.
+\end{corollary}
+\begin{proof}
+Parity takes opposite values on the two \termref{middle}{middle layers}, so
+\(D_N(V)\ge1-2\eps\). For the second assertion put \(n=2m-1\).
+Replace every bit of \(x\in\bits^n\) by \(g\) copies and append
+\(a-(m-1)g\) ones and \(N-b-(m-1)g\) zeros. Both numbers are
+nonnegative. The word has length \(N\) and weight
+\[
+                 a+g(|x|-(m-1)).
+\]
+Thus the two middle layers go to weights \(a,b\). Both advocates
+can compute this word locally. A \termref{read}{trusted read} becomes a constant
+or a single read of \(x\). Apply \thm{layer} on this \(n\)-cube.
+\end{proof}
+
+At a sharp cutoff \(t\) we have \((a,b)=(t-1,t)\) and
+\(m=\min(t,N-t+1)\). This proves the public part of \thm{main}.
+\namedref{Appendix}{margin} treats thresholds with a wide gap.
+
+\begin{corollary}[Several terminal reads]\label{fewreads}%
+\resultmark[3]{Corollary}{fewreads}{Several terminal reads}
+The fixed-round bounds in \thm{layer} and \cor{gap} still hold
+when the judge can make any fixed number \(Q\ge1\) of adaptive
+reads of original bits after the debate. The constants may depend on
+\(Q\).
+\end{corollary}
+\begin{proof}
+Fixing the judge's tape at a transcript gives a decision tree of
+depth at most \(Q\). These finitely many trees replace the
+address--verdict pairs in \namedref{Appendix}{lottery}.
+For \(r=1\), fixing the bits read along the realised path fixes
+the payoff. Thus \lem{countbits} applies with \(v\le Q\).
+
+For \(r\ge2\), consider the continuation games in the proof of
+\thm{layer}. Each bottom OR in \eqref{eq:gates} combines at most
+\(sL\) terminal tests and has a decision tree of depth at most
+\(QsL\). Exclude each rejecting path by one clause and merge the
+AND of this CNF into the parent AND. This adds only bottom gates
+and gives \(w\le QsL\). The negation in \eqref{eq:dualgrid} still
+gives an AND at the root, with the same depth and width bounds.
+The common restriction and counting argument now apply unchanged.
+Each simulated read in \cor{gap} or \thm{delegated} still uses
+at most one original bit.
+\end{proof}
+
+\Needspace{9\baselineskip}
+\section{Locating a disagreement between fixed records}\label{sketch}
+
+An \defterm{account}{account} is a proposed complete word \(x\in\bits^N\).
+Suppose two accounts \(x,x'\) are fixed, give opposite decisions
+and one equals the record. To resolve the dispute the judge needs
+an address \(j\) of disagreement. \defterm{orient}{Orienting the disagreement}
+means specifying the ordered pair \((x_j,x'_j)\) before the read.
+
+For the \indexedterm{ur}{universal relation} two parties holding distinct
+words seek any differing coordinate. With shared randomness and
+fixed error, \(O(\log^2 N)\) bits suffice in one message and
+\(O(\log N)\) in two \cite[\S4.1, Proposition~5]{jst}. These are cooperative
+protocols. Our judge needs both predictions from reports that
+can later be tested against a single account, even when one
+advocate chooses its replies strategically.
+
+A \indexedterm{sketch}{sketch} of \(x\) at a common random \indexedterm{seed}{seed} \(v\) comprises a
+\defterm{coarse}{coarse string} \(C_v(x)\) of parities and a \defterm{fine}{fine block} \(H_{v,a}(x)\)
+per level \(a\). The coarse strings select a level. The decoder uses its
+two blocks to locate and orient a disagreement (\namedref{Figure}{fig:sketch}).
+
+\Needspace{5\baselineskip}
+\begin{lemma}[Finding and orienting a disagreement]\label{find}%
+\resultmark[2]{Lemma}{find}{Finding and orienting a disagreement}
+Fix \(0<\eta<1/2\) and put \(\ell=\ceil{\log(2N)}\).
+The levels are \(a\in[\ell]\). There is a seed length
+\(m=O_\eta(\ell)\) and, for each \(v\in\bits^m\), a map
+from \(x\in\bits^N\) to a \termref{coarse}{coarse string} \(C_v(x)\) and
+equal-length \termref{fine}{fine blocks} \(H_{v,a}(x)\),
+\[
+ x\longmapsto
+ \bigl(C_v(x),H_{v,1}(x),\ldots,H_{v,\ell}(x)\bigr).
+\]
+Each of these \(\ell+1\) strings has \(O_\eta(\ell)\) bits.
+For every fixed \(x\ne x'\) a uniform \termref{seed}{common seed} has the following
+property with probability at least \(1-\eta\). From the two coarse
+strings one selects a level \(a\). From the seed and the two blocks
+at that level one recovers \((j,x_j,x'_j)\) with \(x_j\ne x'_j\).\proofpage{proof:find}
+\end{lemma}
+
+\resultmark[2]{Figure}{fig:sketch}{Decoding a disagreement}%
+\begin{figure}[!htb]
+\centering
+\begin{tikzpicture}[debate]
+\foreach \p/\txt in {0/{Coarse strings},3.25/{Level},6.45/{Fine blocks},10.35/{Prediction}}
+  \node[panel] at (\p,.91) {\txt};
+\node[box,origin,minimum width=2.04cm] (cx) at (0,0) {\(C_v(x)\)};
+\node[box,reply,minimum width=2.04cm] (cy) at (0,-1.46) {\(C_v(x')\)};
+\node[box,minimum width=1.14cm] (a) at (3.25,-.73) {\(a\)};
+\node[box,origin,minimum width=2.13cm] (hx) at (6.45,0) {\(H_{v,a}(x)\)};
+\node[box,reply,minimum width=2.13cm] (hy) at (6.45,-1.46) {\(H_{v,a}(x')\)};
+\node[box,minimum width=2.53cm] (out) at (10.35,-.73) {\((j,x_j,x'_j)\)};
+\draw[flow] (cx.east)--([yshift=4pt]a.west);
+\draw[flow] (cy.east)--([yshift=-4pt]a.west);
+\draw[flow] ([yshift=4pt]a.east)--(hx.west);
+\draw[flow] ([yshift=-4pt]a.east)--(hy.west);
+\draw[flow] (hx.east)--([yshift=4pt]out.west);
+\draw[flow] (hy.east)--([yshift=-4pt]out.west);
+\end{tikzpicture}
+\caption{For a common seed \(v\), the coarse parities of
+\(x\)\fillkey{green} and \(x'\)\fillkey{blue} select a level \(a\).
+The decoder checks the counts, the XOR of the labels
+and the fingerprints in the two selected blocks. On success it
+predicts the two bits at a disputed address before the trusted read.}
+\label{fig:sketch}
+\end{figure}
+
+Write \(\F_{2^k}\) for the field of \(2^k\) elements in a fixed
+binary basis. Label \(j\in[N]\) by its binary expansion
+\(\iota(j)\in\F_{2^\ell}\). An affine map with independent
+uniform coefficients \(A,B\) retains \(j\) at level \(a\) when
+the first \(a\) bits of \(A\iota(j)+B\) vanish. A map
+\indexedterm{isolate}{isolates} a difference when it retains exactly one differing
+address. The coarse string records the parity of retained ones
+for several maps at every level. Select the largest level where
+the parities differ for at least one eighth of the maps, defaulting
+to level one. Fine blocks reuse some maps,
+recording the count of retained ones, the XOR of their labels
+and a \indexedterm{fingerprint}{fingerprint} \(\sum_j u^j\) over those ones for an independent
+uniform field element \(u\). \namedref{Appendix}{findproof} gives the
+decoder and proves simultaneous isolation bounds before the level
+is chosen.
+
+\Needspace{5\baselineskip}
+\begin{example}\label{ex:disagreement}%
+\resultmark[2]{Example}{ex:disagreement}{Decoding a disputed bit}
+Suppose a map used for the fine block retains ones at \(\{1,3,6\}\) in the first
+word and \(\{1,6\}\) in the second. The two XORs give \(\iota(3)\),
+the sums differ by \(u^3\), and the counts are three and two.
+Thus we should inspect address three, with predictions one and zero
+respectively. Both predictions precede the read.
+\end{example}
+
+In a \indexedterm{oneway}{public-coin one-way protocol} a sender and a receiver
+can use shared random bits. Only the sender communicates, and
+the receiver must output the answer. We measure the maximum
+message length over the inputs and coins.
+
+\Needspace{5\baselineskip}
+\begin{proposition}[The cost of sending the entire sketch]\label{ur}%
+\resultmark[2]{Proposition}{ur}{The cost of sending the entire sketch}
+Suppose a common public seed \(v\) and two summaries \(S_v(x)\),
+\(S'_v(x')\) suffice to recover a differing coordinate for
+\emph{every} pair \(x\ne x'\), with fixed error below \(1/2\).
+Each summary requires \(\Omega(\log^2 N)\) bits in the worst case.
+\end{proposition}
+\begin{proof}
+Give \(x\) to a sender and \(x'\) to a receiver. Using public coins
+for \(v\), send just \(S_v(x)\). The receiver computes the second
+summary locally and runs the decoder. This is a public-coin one-way
+protocol for the \termref{ur}{universal relation}. Theorem~1 of
+Kapralov et~al.~\cite{mix-ur} gives the lower bound even when the receiver's
+set of ones is a proper subset of the sender's and the receiver
+knows the sender's Hamming weight. Interchange the parties for the
+other summary.
+\end{proof}
+
+This lower bound concerns summaries for \emph{all} distinct
+pairs. \prop{prop:opening-tradeoff} derives a constraint
+on two-stage debates for specific decision problems.
+
+\Needspace{9\baselineskip}
+\section{Cross-examining a function}\label{test}
+
+A copy seeing the seed might choose a different \termref{account}{account} at every
+seed. Once its plan is fixed, however, its answers form a table.
+We test whether most rows agree with a single account. Only one
+row needs to be sent.
+
+Fix a public Boolean circuit of size \(S\) for \(f\colon\bits^N\to\bits\).
+For a \termref{promise}{promise problem} take any circuit agreeing with the decision
+on the promise and use its total extension throughout the construction.
+The parameters \(\eta,\ell,m\) and the maps \(C_v,H_{v,a}\) are
+those of \lem{find}. In size and time estimates \(\poly_\eta(N)\)
+denotes a polynomial bound whose constants and degree may depend
+on \(\eta\), and likewise for a subscript \(\eps\). We count input terminals or include \(N\) separately. Listing the
+gates and wires in a standard Boolean circuit takes a number of
+bits polynomial in \(N+S\).
+
+\Needspace{6\baselineskip}
+\subsection*{Two formats for a table of replies}
+
+A \defterm{data}{data copy} answers a question about the \termref{sketch}{sketch}. The
+\defterm{raw}{raw reply} comprises all the fields the data copies supply for one
+question before encoding. Prefix it by the claimed \termref{label}{label} and an
+\(m\)-bit \indexedterm{shift}{shift} \(\sigma\) that maps the question \(s\) to the seed \(s\oplus\sigma\).
+Write \(\enc\) for the following binary encoding. Regard the
+\(k\) input bits as coefficients of a polynomial of degree below
+\(k\) over \(\F_{2^c}\), \(c=\ceil{\log(2k)}\). Evaluate it at
+\(2k\) distinct fixed points and replace each value by its inner
+products with all \(c\)-bit vectors.
+
+\Needspace{5\baselineskip}
+\begin{construction}[Two tables]\label{tables}%
+\resultmark[3]{Construction}{tables}{Two tables}
+Choose a word \(x\), its label \(b=f(x)\), and a shift
+\(\sigma\in\bits^m\). For a question \(s\in\bits^m\) use seed
+\(v=s\oplus\sigma\). A \indexedterm{mask}{mask} \(w\in\bits^\ell\) selects
+the blocks at positions with \(w_a=1\). Define their sum by
+\[
+                 H_v(x,w)=\bigoplus_{a:w_a=1}H_{v,a}(x),
+\]
+where the empty sum is the zero block. Let \(W^{\mathrm{all}}\)
+denote the table containing all blocks, indexed by \(s\), and
+\(W^{\mathrm{mask}}\) the table containing two masked blocks,
+indexed by \((s,w)\). Their encoded rows are
+\begin{equation}\label{eq:table}
+\begin{aligned}
+ W^{\mathrm{all}}[s]
+    &=\enc\bigl(b,\sigma,C_v(x),(H_{v,a}(x))_{a=1}^\ell\bigr),\\
+ W^{\mathrm{mask}}[s,w]
+    &=\enc\bigl(b,\sigma,C_v(x),H_v(x,w),H_v(x,w)\bigr).
+\end{aligned}
+\end{equation}
+A \defterm{valid}{valid table} is one in which a single pair \((x,\sigma)\) gives
+every row. Concatenate rows in lexicographic order.
+The repetition of \(H_v(x,w)\) expresses an agreement condition.
+Different respondents supply the two fields, and a valid table
+requires their answers to agree on every common question.
+\sect{three} exploits this agreement to retrieve a single block.
+\end{construction}
+
+The label and shift are sent once per table and reused in every row.
+
+\Needspace{5\baselineskip}
+\begin{lemma}[One account of most replies]\label{rows}%
+\resultmark[3]{Lemma}{rows}{One account of most replies}
+For either format there is a circuit of size
+\(\poly_\eta(N)+O(S)\) recognising \termref{valid}{valid tables}. Encode arbitrary
+raw reply fields at each row with the same announced \(b,\sigma\)
+throughout. If the resulting table is within relative Hamming
+distance \(\delta<1/4\) of a valid table, then some fixed \(x\)
+with \(f(x)=b\) gives \emph{all} the \termref{raw}{raw fields} at shift \(\sigma\)
+outside a fraction \(4\delta\) of the rows.
+\end{lemma}
+\begin{proof}\label{rowproof}
+Distinct polynomials differ at more than half the points.
+Distinct values disagree on half the inner products, so different
+raw rows change at least a quarter of their encoded bits.
+Changing the label or shift would affect every row, impossible
+at distance \(\delta<1/4\). At most \(4\delta\) of the equal-length
+rows can differ from a witnessing table.
+
+To check an encoded row, read the basis entries, interpolate,
+check binary coefficients and re-encode.
+To recover the candidate word \(x\), decode \(b,\sigma\)
+from the first row. For address \(j\) choose a seed \(v\) whose
+first coarse map has \(A=1\) and \(B=\iota(j)\), filling the rest
+by zeros. At its last level this map retains just \(j\). Read the
+corresponding parity in row \(s=v\oplus\sigma\), with \(w=0\) in
+the second format. It is \(x_j\) on a valid table. Recover all
+of \(x\) this way, check \(f(x)=b\), recompute all rows, and reject
+on any discrepancy or invalid encoding. There are at most
+\(2^{m+\ell}=\poly_\eta(N)\) rows. Selection by an address, field
+arithmetic and interpolation all have polynomial-size circuits,
+and we need just one copy of the circuit for \(f\).
+\end{proof}
+
+\Needspace{6\baselineskip}
+\subsection*{Testing an implicit table}
+
+A \indexedterm{pcpp}{probabilistically checkable proof of proximity} (PCPP)
+\cite{mix-pcpp} tests closeness to a satisfying assignment by
+inspecting individual bits (\indexedterm{probe}{probes}) of the assignment and
+an auxiliary proof. A \indexedterm{tape}{tape} is the random string choosing
+the probes and acceptance rule.
+
+\Needspace{5\baselineskip}
+\begin{proposition}[Circuit proximity test]\label{pcpp}%
+\resultmark[3]{Proposition}{pcpp}{Circuit proximity test}
+Fix \(0<\delta<1/4\). Let \(K\) be a Boolean circuit of
+description length \(M\), counting its input terminals. For an
+input word \(W\) and an auxiliary binary proof \(P\) there is a
+test with a \termref{tape}{uniform tape} \(\rho\) of \(O_\delta(\log(M+2))\)
+bits. Let \(q\ge1\) denote the number of \termref{probe}{probes}. The test uses
+\(q=O_\delta(1)\) nonadaptive probes with addresses of length
+\(O_\delta(\log(M+2))\). The test has the following properties.
+\begin{enumerate}
+\item If \(K(W)=1\), a proof \(P\) computable in polynomial time
+from \(K,W\) passes on every tape.
+\item\label{pcpp:sound} If \(W\) has \termref{distance}{relative distance} greater than \(\delta\) from
+every satisfying word, every proof is rejected with probability
+at least \(1/2\).
+\end{enumerate}
+The addresses and the acceptance predicate can be computed in
+polynomial time from \(K,\rho\) alone.
+\end{proposition}
+\begin{proof}\label{pcppproof}
+Apply Paradise~\cite[Definition~1.9 and Theorem~1.12]{paradise}
+to the NP relation \(K(W)=1\) with explicit input \(K\).
+The construction computes the \indexedterm{canonical}{canonical proof} for a satisfying
+\(W\) in polynomial time from \(K,W\). Rejection is at least a constant times the minimum over
+satisfying words of the maximum of the distances to that word
+and its canonical proof. This is \(\Omega(\delta)\) in \hyperref[pcpp:sound]{case~\ref*{pcpp:sound}},
+also for an empty accepting set. Repeat independently a constant
+number of times, requiring all tests to pass. This preserves
+perfect completeness. List every probe on the constant-size
+answer tree to remove adaptivity, padding by ignored probes to
+fixed arity. Polynomial length gives logarithmic addresses.
+\end{proof}
+
+\Needspace{6\baselineskip}
+\subsection*{Why hide the checked coordinate?}
+Consider a triangle whose vertices are to receive bits, with
+opposite bits at the ends of each edge. One copy sees a uniform
+edge and gives both bits. Another sees one endpoint chosen
+uniformly from that edge and gives its bit. Require the edge
+bits to differ and the answers at the selected vertex to agree.
+Fix the second copy's three answers. Some edge has equal endpoint
+bits, so on that edge the first copy either fails outright or
+disagrees at one or more endpoints. The check rejects with
+probability at least \(1/6\). If the first copy knew the selected
+endpoint it could always match there and flip the other bit.
+
+Apply the test of \prop{pcpp} to the circuit of \lem{rows}, which recognises
+the union over all labels and shifts. Questions can therefore be
+chosen before the opponent's opening. Let \(R(t)\) be the raw
+reply at row address \(t\). For announced \(b,\sigma\) write
+\(W(t)\) for its encoded row. A \defterm{dataprobe}{data probe} \((t,h)\) requests
+the bit
+\begin{equation}\label{eq:commute}
+                   W(t)_h=\enc(b,\sigma,R(t))_h.
+\end{equation}
+The judge can compute it without reading the record. A \defterm{proofcopy}{proof copy}
+sees only the address \(d\) and returns \(P(d)\). A separate
+\defterm{vector}{vector respondent} sees only the tape \(\rho\) and proposes
+the \(q\) answers in order as \(D(\rho)\in\bits^q\).
+As in the triangle example, the \termref{vector}{vector respondent} cannot see
+which coordinate will be checked.
+This is the consistency check in oracularisation \cite{mix-oracle}.
+
+\Needspace{5\baselineskip}
+\begin{lemma}[A hidden coordinate]\label{hidden}%
+\resultmark[3]{Lemma}{hidden}{A hidden coordinate}
+Fix the functions \(R,P,D\) and the label and shift. Give the
+vector respondent a uniform tape and choose an independent uniform
+\(k\in[q]\). Check acceptance of \(D(\rho)\) and compare its
+\(k\)-th bit with the actual answer, obtained from \(P\) or by
+\eqref{eq:commute}. If \(W\) is farther than \(\delta\) from all
+\termref{valid}{valid tables}, this catches the respondent with probability at least
+\(\alpha=1/(2q)\). A valid table, its \termref{canonical}{canonical proof} and the
+actual answer vectors pass every such check.
+\end{lemma}
+\begin{proof}
+On at least half the tapes the genuine answers of \(W,P\)
+would be rejected. On each such tape \(D(\rho)\) either fails
+acceptance or differs in at least one place. The independent
+coordinate catches the latter with probability at least \(1/q\).
+The last assertion follows from perfect completeness.
+\end{proof}
+
+\Needspace{9\baselineskip}
+\section{Two stages of separate exchanges}\label{two}
+
+A \defterm{trial}{trial} consists of one set of questions and replies in each
+direction. A \defterm{audit}{trial audit} tests a team's consistency by \lem{hidden},
+irrespective of the decision problem. A \defterm{comparison}{comparison} uses
+\lem{find} to locate a disagreement and can lead to the only
+\termref{read}{trusted read}. Given the same question, a copy must reuse its
+reply across comparisons and consistency tests.
+
+Keep the \termref{sketch}{sketch} error \(\eta\), table distance
+\(\delta\), probe count \(q\) and detection bound \(\alpha=1/(2q)\)
+from those lemmas. Pad the tests for both table formats with ignored
+probes to a common arity \(q\) before choosing the number of trials.
+
+Each advocate \(i\) sends its questions for all trials in stage
+one, together with an isolated report to the judge called its
+\defterm{header}{header}. It specifies the \termref{label}{claimed label} \(b_i\), the trials to
+audit, the probe to check in each and an index for choosing a
+comparison. Stage two contains the replies.
+
+\begin{construction}[A trial in both directions]\label{trial}%
+\resultmark[2]{Construction}{trial}{A trial in both directions}
+For each \(i\in\{+,-\}\), give \(i\) three openings and \(\bar i\)
+three replies. Each reply has precisely its own opening as its past.
+Use \(W^{\mathrm{all}}\) from \eqref{eq:table}.
+From \(i\) to \(\bar i\) the three openings are a seed question
+\(s^i\in\bits^m\), a proof address \(d^i\) and a test tape
+\(\rho^i\). The corresponding replies are the complete sketch
+\(R(s^i)\), a proof bit \(P(d^i)\) and a vector \(D(\rho^i)\)
+of \(q\) bits. Call \(i\) the \indexedterm{challenger}{challenger} and \(\bar i\) the
+\indexedterm{respondent}{responding advocate} in this direction. The functions
+\(R,P,D\) belong to \(\bar i\) and may vary between trials. In a given trial, advocate \(i\)'s own
+outgoing seed \(s^i\) also serves as the \termref{shift}{shift} for its incoming
+questions. A trial that \(i\) chooses to audit has an index
+\(k\in[q]\) in \(i\)'s header.
+\end{construction}
+
+\resultmark[2]{Figure}{fig:audit}{A trial audit}%
+\begin{figure}[!htb]
+\centering
+\begin{tikzpicture}[debate]
+\fill[HeaderFill] (6.35,-2.75) rectangle (12.37,-3.82);
+\node[panel] at (0,.9) {Challenger \(i\)};
+\node[panel] at (3.98,.9) {Copies of \(\bar i\)};
+\node[panel] at (9.36,.9) {Terminal judge};
+\foreach \row/\question/\reply in {0/{s^i}/{R(s^i)},1/{d^i}/{P(d^i)},2/{\rho^i}/{D(\rho^i)}}{
+  \node[box,origin,minimum width=1.87cm] (ask\row) at (0,-1.1*\row) {\(\question\)};
+  \node[box,reply,minimum width=2.14cm] (answer\row) at (3.98,-1.1*\row) {\(\reply\)};
+  \draw[flow] (ask\row.east)--(answer\row.west);
+  \draw[flow] (answer\row.east)--(6.35,-1.1*\row);
+}
+\node[box,fill=HeaderFill,minimum width=1.87cm] (k) at (0,-3.30) {\(k\)};
+\draw[flow] (k.east)--node[above=3pt,detail] {header to judge only} (6.35,-3.30);
+\draw[line width=.5pt] (6.35,.52) rectangle (12.37,-3.82);
+\node[detail] at (9.36,0) {Data bit \(\enc(b_{\bar i},s^{\bar i},R(s^i))_h\)};
+\node[detail] at (9.36,-1.1) {Proof bit \(P(d^i)\)};
+\draw[thin] (6.35,-1.65)--(12.37,-1.65);
+\node[detail] at (9.36,-2.2) {Test \(D(\rho^i)\) and compare bit \(k\)};
+\node[detail] at (9.36,-3.3) {Select probe \(k\) on tape \(\rho^i\)};
+\end{tikzpicture}
+\caption{One direction of a trial audit. Each copy sees only its
+own question\fillkey{green} and returns a reply\fillkey{blue}.
+The index \(k\)\fillkey{amber} goes directly to the judge, who sees
+the whole transcript. The judge checks routing using \(k\) and \(\rho^i\),
+then compares \(D(\rho^i)_k\) with either the data bit in the first
+row or the proof bit in the second.}
+\label{fig:audit}
+\end{figure}
+
+\Needspace{6\baselineskip}
+\subsection*{An audit by \texorpdfstring{\(i\)}{i}}
+The judge computes the \termref{probe}{probes} from \(\rho^i\). For probe \(k\)
+in the \termref{header}{header}, require \(s^i=s\) for a data bit \((s,h)\), or
+\(d^i=d\) for a proof bit \(d\). This is the \defterm{routing}{routing check}. Unused questions can take any legal value. A routing
+error is the challenger's fault. Otherwise test acceptance of
+\(D(\rho^i)\) and compare its \(k\)-th entry with
+\(\enc(b_{\bar i},s^{\bar i},R(s^i))_h\) or \(P(d^i)\),
+respectively (\namedref{Figure}{fig:audit}). Failure of acceptance
+or agreement is the respondent's fault.
+
+\Needspace{6\baselineskip}
+\subsection*{A comparison}
+In a trial that neither side audits, each data copy knows the
+other team's seed from the question and its own from its private plan.
+Both can compute the \termref{seed}{common seed}
+\begin{equation}\label{eq:shared}
+                             v=s^+\oplus s^- .
+\end{equation}
+The judge applies \lem{find} at this seed. An audit may sample
+rows nonuniformly. For a fixed responding plan the data copy sees
+only \(s^i\), so it supplies the same row in either use. During
+an honest audit \(k\) remains uniform given the vector respondent's
+tape \(\rho^i\), even if the tape reveals that this is an audit.
+
+\Needspace{6\baselineskip}
+\subsection*{Choosing the trial to compare}
+
+Unrestricted audits could prevent any comparison. Announcing the
+\defterm{comptrial}{comparison trial}, the unaudited trial used for the
+\termref{comparison}{comparison}, would let a dishonest respondent concentrate its
+errors there. We group the \termref{trial}{trials} in triples, leaving at
+least one trial unmarked in each. Each advocate contributes
+a private index in its header. After receiving the replies the
+judge combines the indices to select a triple.
+
+\Needspace{5\baselineskip}
+\begin{construction}[The complete debate]\label{entire}%
+\resultmark[3]{Construction}{entire}{The complete debate}
+Take \(T=3M\) trials for a positive integer \(M\). Number the
+triples by \(h=0,\ldots,M-1\) and put
+\(U_h=\{3h+1,3h+2,3h+3\}\). Each advocate \(i\)
+marks one trial in each triple for audit. Its header contains
+\(b_i\), the set \(I_i\subseteq[T]\) of its marks, one hidden
+coordinate per mark and a \defterm{selector}{selector}
+\(\lambda_i\in\{0,\ldots,M-1\}\). Use fixed-width fields with
+fixed legal defaults for unused codes. The audits are indexed by
+\[
+  \mathcal A=\{(i,t): i\in\{+,-\},\ t\in I_i\}.
+\]
+In audit \((i,t)\), advocate \(i\) challenges \(\bar i\) in trial \(t\)
+using the coordinate \(k_{i,t}\) in \(i\)'s header.
+A trial marked by both sides carries two audits.
+\begin{enumerate}
+\item \textbf{Check routing.} Check the routing of each \((i,t)\in\mathcal A\).
+If one challenger misroutes, return the other advocate's label.
+If both misroute, return zero. If routing is correct and the labels
+agree, return their common label.
+\item \textbf{Check the audits.} For opposite labels, check acceptance and
+agreement for each \((i,t)\in\mathcal A\).
+If just one advocate fails as a respondent, give the other
+advocate's label. If both fail return zero.
+\item \textbf{Select the comparison.} If both sides pass, form the set of unmarked trials
+\(\mathcal L=[T]\setminus(I_+\cup I_-)\). Choose the triple
+with index \(h_*\) and its first unmarked trial \(J\) by
+\begin{equation}\label{eq:select}
+ h_*=(\lambda_++\lambda_-)\bmod M,\qquad
+ J=\min(U_{h_*}\cap\mathcal L).
+\end{equation}
+Each triple has at most two marked trials, so \(J\) exists.
+Decode the sketches in trial \(J\) only. For a valid address
+and opposite predictions, inspect that entry and return the label of the
+advocate whose prediction agrees. On decoder failure return zero.
+\end{enumerate}
+\end{construction}
+
+For example, marks at \(1,6,8\) and \(2,6,9\) give two audits
+in trial six and possible comparison trials \(3,4,7\).
+
+\Needspace{6\baselineskip}
+\subsection*{The honest policy of \texorpdfstring{\(i\)}{i}}
+Announce \(f(z)\). Choose the marks independently and uniformly
+within the triples and choose an independent uniform \termref{selector}{selector}.
+For each audit sample a fresh independent uniform tape and coordinate.
+Route the selected probe, using fixed defaults for the other fields.
+In each trial outside \(I_i\) draw a fresh uniform seed \(s^i\) and
+use fixed legal defaults for \(d^i,\rho^i\).
+In every trial prepare the valid table for \(z\) with shift \(s^i\),
+its canonical proof, and the true vector of probe answers for every
+possible tape. This fixes one tuple of reply functions before any
+opposing question arrives. Hence a respondent can use its own
+shift without receiving a copy of its team's opening. The selector
+uses only \(\ceil{\log M}\) bits per advocate.
+
+\Needspace{5\baselineskip}
+\begin{lemma}[Selecting a false account]\label{bad}%
+\resultmark[3]{Lemma}{bad}{Selecting a false account}
+Fix a pure opposing plan with correct routing and label \(1-f(z)\).
+A \defterm{bad}{bad trial} is one in which the induced opposing table is farther
+than \(\delta\) from every valid table. All other trials are \defterm{good}{good trials}.
+Against the honest policy, the probability of reaching
+the comparison and selecting a bad trial is at most
+\(9/(e\alpha T)\), where \(e=\exp(1)\).
+\end{lemma}
+\begin{proof}
+\leavevmode
+\begin{enumerate}
+\item \textbf{Fix the bad trials.}
+The opposing label, shifts and functions fix the \termref{bad}{bad trials} before
+the honest draw. In particular, the tested table uses the
+\emph{opposing} \termref{shift}{shift}. The challenger's own outgoing seed can
+depend on the probe without changing that table.
+\item \textbf{Bound the probability of no detection.}
+Let \(g_h\) count the bad trials in triple \(h\), and
+\(g=\sum_h g_h\). In that triple an honest audit hits a bad trial
+with probability \(g_h/3\), detecting it with conditional probability
+at least \(\alpha\) by \lem{hidden}. Given the fixed plan, the
+detection event in a triple depends only on its own mark, tape and
+coordinate. Independence across triples gives
+\[
+ \Pr(\text{no detection})\le\prod_h(1-\alpha g_h/3)
+                                    \le\exp(-\alpha g/3).
+\]
+\item \textbf{Expose the selector last.}
+Fix all draws except the honest \termref{selector}{selector}. Even on no detection
+\(h_*\) remains uniform. At most \(g\) triples have a bad first
+unmarked trial, so the conditional probability of selecting one
+is at most \(g/M=3g/T\). The joint probability is therefore at
+most \((3g/T)\exp(-\alpha g/3)\le9/(e\alpha T)\), maximised
+over real \(g\ge0\) at \(3/\alpha\).\qedhere
+\end{enumerate}
+\end{proof}
+
+\Needspace{12\baselineskip}
+\begin{theorem}[Two stages with full causal pasts]\label{tworesult}%
+\resultmark[3]{Theorem}{tworesult}{Two stages with full causal pasts}
+For fixed \(0<\eps<1/2\) and a Boolean circuit of size \(S\)
+on \(N\) bits, \namedref{Construction}{entire} attains \eqref{eq:secure} with at most
+one \termref{read}{trusted read} and
+\[
+                 B=O_\eps(\log^2(N+1)+\log(S+2)).
+\]
+It uses \(6T\) two-event chains and two isolated headers, where
+\(T\) depends only on \(\eps\).
+\end{theorem}
+\begin{proof}
+\leavevmode
+\begin{enumerate}
+\item \textbf{Exclude immediate errors.}
+Fix either honest owner and any pure opposing plan. The honest
+party never misroutes an audit, and passes every properly routed
+audit, even a deliberately chosen one. Hence a routing fault, a
+common label or a failed audit cannot give an incorrect verdict.
+Consider a legal opponent with the other label.
+
+\item \textbf{Analyse a good comparison.}
+Fix the audit sets and selectors with a \termref{good}{good trial} \(J\) selected
+by \eqref{eq:select}. Evaluate the comparison in that trial even
+on draws for which the judge would stop earlier. Thus the comparison
+seed has not been conditioned on any audit outcome.
+The honest seed \(s\) in this trial is uniform. The opposing shift
+\(\sigma\) is fixed. By \lem{rows}, for a fixed \(x\) of the
+\termref{label}{opposing label} the opposing sketch is precisely that of \(x\)
+at \(v=s\oplus\sigma\) outside a fraction \(4\delta\) of the
+seeds. Since \(f(x)\ne f(z)\), the words differ. The common seed
+\(v\) is uniform. Apply \lem{find} to the fixed pair \(x,z\).
+On success the honest owner wins the trusted check. A union bound
+and \lem{bad} give
+\begin{equation}\label{eq:err}
+ \Pr(\text{error})\le\eta+4\delta+\frac{9}{e\alpha T}.
+\end{equation}
+Take \(\eta=\eps/4\), \(\delta=\eps/32\) and then a multiple of
+three \(T\ge18/(\alpha\eps)\), using the arity of the resulting
+test. The last term is at most \(\eps/(2e)\), leaving room for
+the next construction as well.
+Averaging proves the assertion against mixed opponents.
+
+\item \textbf{Count all reports.}
+The addresses and tapes use \(O_\eps(\log(N+S+2))\) bits per trial.
+The \termref{coarse}{coarse string} and all fine blocks together use
+\(O_\eps(\log^2(N+1))\). The two headers, proof bits and vector
+answers use \(O_\eps(1)\) bits in total. Every question is included.
+Each reply has just one predecessor, as required.\qedhere
+\end{enumerate}
+\end{proof}
+
+\Needspace{9\baselineskip}
+\section{Retrieving one block in three stages}\label{three}
+
+The comparison uses only one fine block. Revealing its index to
+a respondent would let it corrupt just that block. Instead, use
+the two-server retrieval scheme of Chor et~al.~\cite{pir}. Here the selected
+index depends on earlier replies, and the two copies may share
+a false account.
+
+\Needspace{5\baselineskip}
+\begin{construction}[Two questions about a single block]\label{masked}%
+\resultmark[2]{Construction}{masked}{Two questions about a single block}
+Use \(W^{\mathrm{mask}}\) of \eqref{eq:table} in every trial.
+Keep the \termref{header}{headers} and the proof and tape exchanges. In each
+direction \(i\) makes an additional first-stage report
+\(w^i\in\bits^\ell\). The data copy in stage two still sees
+only \(s^i\) and now gives only the coarse string. Select the level
+\(a\) from the two \termref{coarse}{coarse strings}, including the default level.
+
+Write \(e_a\in\bits^\ell\) for the vector with a single one at
+position \(a\). In stage three send the following queries \(q_0,q_1\)
+to two distinct copies of \(\bar i\).
+\begin{equation}\label{eq:mask}
+ q_0=(s^i,w^i),\qquad
+ q_1=\begin{cases}
+        (s^i,w^i)&\text{if }i\text{ audits this trial},\\
+        (s^i,w^i\oplus e_a)&\text{otherwise}.
+      \end{cases}
+\end{equation}
+Each copy sees only its displayed pair and returns one block.
+Let each stage wait for every earlier stage, preserving the old
+queries by projection. For a \termref{dataprobe}{data probe} at \((s,w)\), require
+\((s^i,w^i)=(s,w)\) and encode both returned blocks even if they
+disagree. Outside \(I_i\), honest \(i\) draws \(w^i\) uniformly
+and independently of the seed. Honest play sets unused fields to
+fixed legal defaults.
+\end{construction}
+
+For a list of blocks \(h=(h_1,\ldots,h_\ell)\), let
+\(L_w(h)=\bigoplus_{j:w_j=1}h_j\). In a comparison the judge
+XORs the two replies from each side, using
+\begin{equation}\label{eq:xor}
+                    L_w(h)\oplus L_{w\oplus e_a}(h)=h_a.
+\end{equation}
+The two copies can use different functions. This is why the table
+in \eqref{eq:table} contains two masked fields.
+
+\Needspace{5\baselineskip}
+\begin{theorem}[Three stages with local queries]\label{threeresult}%
+\resultmark[2]{Theorem}{threeresult}{Three stages with local queries}
+For fixed \(0<\eps<1/2\) and a Boolean circuit of size \(S\)
+on \(N\) bits, \namedref{Construction}{masked} attains \eqref{eq:secure} with at most
+one trusted read and \(B=O_\eps(\log(N+S+2))\).
+\end{theorem}
+\begin{proof}
+\leavevmode
+\begin{enumerate}
+\item \textbf{Fix the reply table.}
+Fix a pure opponent. Write \(C(s)\) for its coarse reply and
+\(H_0(s,w),H_1(s,w)\) for the two block functions. Its \termref{raw}{raw row}
+at address \((s,w)\) is
+\[
+                    (C(s),H_0(s,w),H_1(s,w)).
+\]
+On an audit both slots are queried at that same address. Encode
+both fields even when they disagree. The \termref{vector}{vector respondent} still
+sees only the tape, so \lem{hidden} and \lem{bad} apply with
+the test for the second format. Honest respondents use the same
+function \(H_v(z,w)\) at the supplied \termref{mask}{mask} and pass every correctly
+routed audit.
+
+\item \textbf{Separate the level from the mask.}
+As before fix the audit sets and selectors with \(J\) good,
+without conditioning on the outcomes of the audits. By
+\lem{rows} there is a fixed word \(x\) bearing the opposing label
+and a set \(F\) of exceptional rows of density at most \(4\delta\).
+Let \(s,w\) be the independent \termref{seed}{uniform seed} and mask issued by the
+honest party in \(J\). The opposing coarse slot sees just \(s\).
+The honest coarse reply is computed from \(z\), the honest \termref{shift}{shift}
+\(s\) and the fixed opposing seed. Consequently the level actually
+selected is a function \(a(s)\) independent of \(w\) given \(s\),
+even if the opposing coarse reply is wholly fictitious.
+
+\item \textbf{Control both queried rows.}
+Now \((s,w)\mapsto(s,w\oplus e_{a(s)})\) is an involution.
+In particular, both of the rows read from the opponent are marginally
+uniform. They need not be independent. We have
+\[
+ \Pr\bigl((s,w)\in F\ \text{or}\ (s,w\oplus e_{a(s)})\in F\bigr)
+       \le \frac{2|F|}{2^{m+\ell}}\le8\delta .
+\]
+\item \textbf{Recover the blocks and bound the error.}
+Off this event the coarse answer and both blocks agree with that
+same \(x\), the level is the one for the ideal comparison, and
+\eqref{eq:xor} recovers the required blocks. Bound failure of
+the ideal comparison for the fixed pair \(x,z\) under the original
+uniform seed, before excluding the exceptional rows. By a union
+bound, \lem{find} and the allocation in \thm{tworesult}, the
+total error is at most
+\[
+             \eta+8\delta+\frac{9}{e\alpha T}
+                \le\left(\frac12+\frac1{2e}\right)\eps<\eps.
+\]
+\item \textbf{Count the bits.}
+Only two blocks, one coarse string and one mask per direction
+are needed in place of the full list. The two computed query
+addresses themselves have length \(m+\ell\) each, so charging
+their delivery as well leaves the stated bound unchanged.\qedhere
+\end{enumerate}
+\end{proof}
+
+\Needspace{9\baselineskip}
+\subsection*{Preparation and the judge's work}\label{work}
+
+\Needspace{5\baselineskip}
+\begin{proposition}[Preparation and verification]\label{time}%
+\resultmark[3]{Proposition}{time}{Preparation and verification}
+For fixed \(\eps\) the honest plans in both constructions can be
+prepared in expected polynomial time in \(N+S\). The judge can
+prepare a public data structure of polynomial size in polynomial
+time, independently of the record. Given random access to it,
+the work per debate, apart from the one source inspection, is
+\(\poly_\eps(\log(N+S+2))\) bit operations and table accesses
+with logarithmic addresses.
+\end{proposition}
+\begin{proof}\label{timeproof}
+Finite field degrees are \(O_\eps(\log(N+S+2))\), so exhaustive
+search for irreducible polynomials, testing factors up to half
+the degree, takes polynomial time. For each of polynomially many
+tapes the judge tabulates the probe addresses and the truth table
+of the predicate on \(q\) bits, using only the public circuit.
+Each advocate builds its tables, \termref{canonical}{canonical proofs} and answer
+vectors for \(z\). Sampling finite menus by rejection from the
+next power of two takes fewer than two attempts in expectation.
+
+An audit needs one lookup, one row encoding and constantly many
+comparisons. For a comparison the judge scans the coarse strings,
+checks the triples in \eqref{eq:block} and computes the field
+powers by repeated squaring. All these strings have polylogarithmic
+length and the number of \termref{trial}{trials} depends only on \(\eps\).
+\end{proof}
+
+\Needspace{9\baselineskip}
+\section{Optimal costs and the role of disclosure}\label{compare}
+
+A coordinate of a total Boolean function is \indexedterm{relevant}{relevant} if
+two inputs differing only at that coordinate have opposite labels.
+
+\Needspace{5\baselineskip}
+\begin{proposition}[The set of inspectable addresses]\label{address}%
+\resultmark[2]{Proposition}{address}{The set of inspectable addresses}
+Suppose the \termref{directional}{directional guarantee} holds with \(\eps<1/2\).
+Allow also a free initial public draw and a private random
+tape for the \termref{judge}{terminal judge}, both independent of the record.
+For a total function with \(d\) relevant coordinates,
+\[
+                 2^{B+1}-1\ \ge\ (1-2\eps)d .
+\]
+For \(F_{a,b}\), with \(g=b-a\), we have
+\begin{equation}\label{eq:addr}
+  2^{B+1}-1\ \ge\
+  \begin{cases}
+   N-g+1 &\text{with fixed wiring, no public draws and a deterministic judge},\\
+   (1-2\eps)N/g &\text{with the additional randomness}.
+  \end{cases}
+\end{equation}
+\end{proposition}
+\begin{proof}
+\leavevmode
+\begin{enumerate}
+\item \textbf{Couple the two plays.}
+Fix public and judging tapes \(\omega\). Let \(U_\omega\)
+contain the addresses inspectable on some \termref{transcript}{transcript} at those
+tapes. Then \(|U_\omega|\le2^{B+1}-1\). For a positive \(x\)
+and a negative \(y\), play the securing strategy of \(+\) for
+\(x\) against that of \(-\) for \(y\). Run this pair on both
+records with all draws coupled. The transcript is identical
+since the menus are record-independent. On \(x\) the first
+policy secures one and on \(y\) the second secures zero.
+With probability at least \(1-2\eps\) the verdicts differ, forcing
+a read in \(D(x,y)=\{j:x_j\ne y_j\}\). Thus
+\(\Pr_\omega[U_\omega\cap D(x,y)\ne\varnothing]\ge1-2\eps\),
+without conditioning the security guarantee on the tapes.
+
+\item \textbf{Count the addresses.}
+For each \termref{relevant}{relevant coordinate} take a pair differing there alone
+and sum. For the threshold promise, every \(g\)-set occurs as
+\(D(x,y)\) by placing \(a\) ones outside it and changing its
+zeros to ones. A deterministic \(U\) must therefore miss fewer
+than \(g\) addresses. With random tapes, average over a uniform
+\(g\)-set \(D\) independent of \(\omega\). The probability of
+a hit is at most \(\E |D\cap U_\omega|=g\E|U_\omega|/N\).\qedhere
+\end{enumerate}
+\end{proof}
+
+\Needspace{7\baselineskip}
+\proofanchor{main}
+\begin{proof}[Proof of \thm{main}]
+\leavevmode
+\begin{enumerate}
+\item \textbf{Prove the separation.}
+Apply \cor{gap} with \(m=\min(t,N-t+1)=\Theta_\theta(N)\)
+for an interior cutoff \(t=\ceil{\theta N}\), or use its parity
+assertion. Parity has a linear-size circuit. Adding the bits in
+binary and comparing the sum with \(t\) takes polynomial size.
+\namedref{Theorems}{tworesult} and~\ref{threeresult} therefore give the
+claimed upper bounds. Every coordinate is relevant in both examples.
+Use \prop{address} for optimality at three stages.
+
+\item \textbf{Give the one-round upper bound.}
+For completeness, all three tasks also have a \(2N\)-bit public
+upper bound in one round. Both sides send the entire record.
+On disagreement the judge authenticates the first differing bit
+and retains the word matching it. On agreement it takes the
+common word. It returns the decision on that word, with a fixed
+default outside the promise. One truthful report suffices.\qedhere
+\end{enumerate}
+\end{proof}
+
+\Needspace{6\baselineskip}
+\subsection*{The same speakers and waiting requirements}
+
+On a fixed order let \(q^{\Loc}\) deliver one designated opening
+to each reply and \(q^{\Pub}\) the whole first layer. Write
+\(B^{\Loc}_\eps(N),B^{\Pub}_\eps(N)\) for the respective minima
+for the task at hand. The minimum \(B^{\Pub}_{r,\eps}(f)\)
+allows arbitrary public menus within \(r\) rounds.
+
+\begin{theorem}[Changing disclosure alone]\label{matched}%
+\resultmark[3]{Theorem}{matched}{Changing disclosure alone}
+For fixed \(0<\eps<1/2\) there is a single finite, owner-labelled
+order of \termref{height}{height} two, independent of \(N\), with two disclosure
+rules \(q^{\Loc}\) and \(q^{\Pub}\). For parity and for every fixed
+interior cutoff, the optimal costs on this order satisfy
+\[
+    B^{\Loc}_\eps(N)=O_\eps(\log^2(N+1)),\qquad
+    B^{\Pub}_\eps(N)=\Omega(N^{1/5}).
+\]
+The lower-bound constant depends on \(\eps\) and, for thresholds,
+on \(\theta\).
+The protocol designer may optimise the alphabets, encodings and
+judge separately under the two rules. At zero error the optimal
+cost for parity is \(\Theta(\sqrt N)\) under both rules.\unskip\nobreak\hspace{.75em plus 1fill}\mbox{\normalfont\small\hyperref[exact]{Zero-error proof, p.~\pageref*{exact}}}
+\end{theorem}
+\begin{proof}
+\leavevmode
+\begin{enumerate}
+\item \textbf{Keep the questions separate.}
+Take all \(6T\) \termref{opening}{openings} and the two headers of \thm{tworesult}
+in one layer and the \(6T\) replies in a second. Require every
+opening and header to precede every reply. Under \(q^{\Loc}\)
+project the past of each reply to its original opening.
+\prop{wait} preserves the distribution of the entire transcript, so
+the two-stage bound still holds. The recognition test uses a
+single fixed verifier for circuit value. Its constant query
+bound, and hence \(T\), can be chosen uniformly in the circuits.
+
+\item \textbf{Disclose the first layer.}
+Under \(q^{\Pub}\), grouping each owner's reports in each layer
+gives exactly two public rounds. A function to a product is a
+tuple of functions with common domain. All correlations within
+a private plan are preserved. Each tuple can be indexed in \(B+1\)
+bits since its values extend to distinct transcripts. The public
+game thus costs at most \(4(B+1)\) bits. Apply \cor{gap} with
+\(r=2\). The \hyperref[exact]{zero-error proof} specialises the
+general parity bound to two rounds and implements it on this
+order under both rules.\qedhere
+\end{enumerate}
+\end{proof}
+
+The bounded-error separation transfers to audits by \thm{delegated}.
+On the order of \namedref{Construction}{masked} the same comparison gives
+\(\Theta_\eps(\log N)\) with its prescribed queries versus
+\(\Omega(N^{1/9})\) under disclosure of all earlier
+stages, by \thm{threeresult}, \prop{address} and \cor{gap} with
+\(r=3\).
+
+\Needspace{6\baselineskip}
+\subsection*{Public rounds at a polylogarithmic budget}\label{roundproof}
+
+We first count all the messages in a circuit descent. This adapts
+the communication game of Karchmer and Wigderson~\cite{kw} and the debate protocol of
+Brown-Cohen et~al.~\cite[Theorem~5]{debatequeries} to the guarantee that either
+advocate can secure the truth.
+
+\begin{lemma}[Public circuit descent]\label{descent}%
+\resultmark[3]{Lemma}{descent}{Public circuit descent}
+Let a Boolean circuit of depth \(d\) use binary AND and OR gates
+above literals and constants. For every integer \(k\ge1\) it admits
+an exact public debate with at most one \termref{read}{trusted read}, at most
+\(1+\ceil{d/k}\) rounds and at most
+\[
+                    2+(2^k-1)\ceil{d/k}
+\]
+bits. In particular \(k=1\) gives at most \(d+2\) bits.
+\end{lemma}
+\begin{proof}
+Each advocate announces the output bit. Return it on agreement.
+Otherwise assign the roles of claimant of one and claimant of zero
+accordingly. At an OR the claimant of one chooses a child, at an
+AND the claimant of zero chooses. An honest claimant starts with
+the true bit. Wherever it chooses, some child has that value.
+Wherever the opponent chooses, both children do. Thus the honest
+claim stays true down to a literal or constant, which the judge
+evaluates with at most one read. Return the confirmed claimant's bit.
+
+Unfold \(k\) levels from the current gate, stopping at leaves.
+In one simultaneous move each advocate sends its choices for
+all nodes it controls in this tree, in public order. There are
+at most \(2^k-1\) internal nodes altogether. Choose a child with
+the claimed value wherever possible and use a default elsewhere.
+Following the indicated path preserves the invariant. It determines
+the next tree and the message lengths without extra framing.
+\end{proof}
+
+\begin{proposition}[Exact public communication]\label{exactpublic}%
+\resultmark[3]{Proposition}{exactpublic}{Exact public communication}
+On the \termref{tasks}{three tasks}, unrestricted public debate has optimal cost
+\(\Theta(\log N)\) for every fixed \(0\le\eps<1/2\).
+The upper bound uses zero error and \(O(\log N)\) rounds.
+\end{proposition}
+\begin{proof}
+The three tasks have polynomial-size circuits of depth \(O(\log N)\)
+in this basis. Compute both polarities by De Morgan's laws. For
+parity take a balanced XOR tree. To sum \(N\) bits, replace every
+disjoint triple of binary summands by two words, the bitwise
+parity and the bitwise majority shifted left one place. This
+preserves the sum in constant depth. The number \(h\) of summands
+falls to \(h-\floor{h/3}\), leaving two \(O(\log N)\)-bit words
+after \(O(\log N)\) layers. Ripple addition and comparison with
+a threshold take another \(O(\log N)\) depth.
+
+In each audit prefix complement the bits in its \(g\) grant slots.
+The new weight is \(g\) minus the prefix balance. Test in parallel
+whether each weight exceeds its own \(g\), joining the results by
+a balanced OR. Apply \lem{descent} with \(k=1\).
+For optimality use \prop{address} and the audit pullback in
+\thm{delegated}. For public lotteries between rounds, couple
+the two plays by a common tape, revealing each draw only at its
+appointed history. With the tape fixed, the paid transcript
+determines the reached history and hence the address as before.
+\end{proof}
+
+\Needspace{7\baselineskip}
+\proofanchor{roundmain}
+\begin{proof}[Proof of \thm{roundmain}]
+\leavevmode
+\begin{enumerate}
+\item \textbf{Group circuit levels.}
+For \(C>1\) set
+\(k=\max\{1,\floor{(C-1)\log\log N}\}\) for \(N\ge2\).
+In the circuits just constructed \(d=O(\log N)\), so
+\lem{descent} gives \(O_C(\log N/\log\log N)\) rounds
+and \(O_C(\log^C N/\log\log N)\) bits as \(N\) tends to infinity.
+
+\item \textbf{Reduce each task to a layer gap.}
+For the lower bound put \(\gamma=1-2\eps\). Each task gives
+a game on \(n=\Theta(N)\) bits of gap at least \(\gamma\)
+by the reductions in \cor{gap} and \thm{delegated}. For the
+audit use \(n\) free purchase bits. For a threshold at \(t\) use
+\(n=2\min(t,N-t+1)-1\). Parity uses \(n=N\).
+Write \(r\) for the round bound. It suffices to treat
+\(1\le r\le\log n\).
+\namedref{Appendix}{lottery} removes all lotteries and terminal randomness
+in the same \(r\) rounds at cost
+\(B'\le2r(B+1+\ceil{\log K})\) for \(K=O_\gamma(r^2(n+1))\),
+retaining gap \(\gamma/2\) or more. Thus \(B'\) is polylogarithmic
+with exponent independent of \(r\).
+
+\item \textbf{Bound the formula uniformly in the round count.}
+Since \(r\) may grow, we track the depth explicitly in \cor{middle}.
+Apply \lem{grid} to the whole game at \(\kappa=\gamma/8\). Its proof gives
+\(s=O_\gamma((B'+1)r^2)\) and \(L=O_\gamma(r)\). The rounded
+value is the mean of its grid tests and has gap at least
+\(\lambda=\gamma/4\), so one test has at least this gap.
+For clarity write \(P=\log(n+1)\). Then \(B'=O(P^{C+1})\),
+\(s=O(P^{C+3})\) and \(L=O(P)\). Thus for \(d=2r+1\),
+\[
+ \begin{gathered}
+ w\le sL=O(P^{C+4}),\qquad \log(2+S)=O(P^{2C+5}),\\
+ u=\ceil{\log(4dS(n+1)/\lambda)}=O(P^{2C+5}),
+ \end{gathered}
+\]
+by \eqref{eq:growth}, uniformly for \(1\le r\le\log n\) and
+\(C\ge1\).
+\item \textbf{Recover the round bound.}
+By \eqref{eq:uniformswitch},
+\[
+ n\le\max\{256,4/\lambda\}\,w(64u)^{2r-1},
+ \qquad \log n=O_{\gamma,C}(r\log\log n).
+\]
+This gives the stated lower bound also for \(C=1\).
+For the sharp zero-error bounds at \(C=1\) and for parity at
+each \(r\), see \hyperref[exact]{Appendix~\ref*{struct},
+p.~\pageref*{exact}}.\qedhere
+\end{enumerate}
+\end{proof}
+
+\Needspace{10\baselineskip}
+\subsection*{Dependence of the openings on the record}
+\label{sec:opening-tradeoff}
+
+The one-way lower bound in \prop{ur} constrains two-stage
+debates even though the two advocates know the same record.
+We first transfer it to adjacent layers.
+
+\begin{lemma}[Finding a difference between adjacent layers]
+\label{lem:layer-relation}%
+\resultmark[3]{Lemma}{lem:layer-relation}{Finding a difference between adjacent layers}
+Let \(t=t(n)\) be an integer with \(\min(t,n-t)=\Theta(n)\).
+One party holds a word of weight \(t\) on \(n\) bits and the other a
+word of weight \(t-1\). In either direction, a public-coin \termref{oneway}{one-way protocol}
+that lets the receiver find a differing coordinate with fixed positive
+success probability on every such pair uses \(\Omega(\log^2 n)\) bits.
+\end{lemma}
+\begin{proof}
+\leavevmode
+\begin{enumerate}
+\item \textbf{Embed the unequal words.}
+Put \(h=\min(t-1,n-t)\). Given unequal \(x,y\in\bits^h\), form
+\[
+ u=(x,\overline x,1,p),\qquad v=(y,\overline y,0,p),\qquad
+ p=1^{t-1-h}0^{n-t-h}.
+\]
+The words have the required lengths and weights. Apply a common uniform
+permutation of the \(n\) coordinates. Run the proposed protocol with fresh
+coins on the permuted words, using only those words and the fresh coins
+inside the protocol. Undo the permutation on the returned address.
+
+\item \textbf{Hide the planted discrepancy.}
+Write \(d\ge1\) for the Hamming distance between \(x\) and \(y\). There
+are \(d+1\) discrepancies of type \((1,0)\) and \(d\) of type \((0,1)\).
+Conditional on the two permuted words, the extra discrepancy is uniform
+among the \(d+1\) of its type, by invariance under permuting positions
+of that type. Even after fixing the fresh coins, a correct address thus
+avoids the extra position with probability at least \(d/(d+1)\ge1/2\).
+Every other discrepancy maps to one between \(x\) and \(y\).
+\item \textbf{Treat both directions.}
+The sender can hold either weight. To make the sender's word
+the lighter one, interchange \(x\) and \(y\) in the construction
+and let the sender form \(v\). If the layer protocol succeeds
+with probability \(c>0\), the \termref{ur}{universal relation} protocol thus
+succeeds with probability at least \(c/2\) on every unequal pair.
+Theorem~1 of Kapralov et~al.~\cite{mix-ur} applies for \(k=1\) and any failure
+probability bounded away from one, already on the subset promise.
+Apply it with failure probability at most \(1-c/2\) and
+\(h=\Theta(n)\).\qedhere
+\end{enumerate}
+\end{proof}
+
+For an interior threshold take the layer of weight \(t\) at the cutoff
+and the layer immediately below. For parity take an odd \(t\) within
+one of \(n/2\). For the audit of \thm{delegated} use the images of its
+two middle layers under the encoding there. Denote these sets of positive
+and negative records by \(\mathcal Z_+\) and \(\mathcal Z_-\), respectively.
+A difference on the audit records identifies a difference on their
+underlying words, whose length is of order \(N\).
+
+In a debate of height at most two, group the reports of each owner by
+rank, including isolated reports in rank one. Write \(A_i,C_i\) for the
+two tuple alphabets of owner \(i\), with an empty tuple counted once.
+Choose any witnessing directional policies on these records.
+For \(z\in\mathcal Z_i\), write \(p_{i,z}\) for the \defterm{openlaw}{opening law}, the distribution
+of \(i\)'s entire first tuple under that policy. Put
+\[
+       L_i=\sum_{a\in A_i}\ \max_{z\in\mathcal Z_i}p_{i,z}(a).
+\]
+Then \(L_i\ge1\), with equality exactly for a constant opening
+law on \(\mathcal Z_i\). Each maximum dominates the mass at
+any one record, with equality throughout if their sums agree.
+Equivalently, \(\log L_i\) is the \indexedterm{leakage}{maximal leakage} in bits
+from the record to the openings under any distribution with
+support \(\mathcal Z_i\) \cite[Theorem~1]{issa}.
+
+\Needspace{11\baselineskip}
+\begin{proposition}[Openings and communication at height two]
+\label{prop:opening-tradeoff}%
+\resultmark[3]{Proposition}{prop:opening-tradeoff}{Openings and communication at height two}
+For each of these tasks, every debate of height at most two in the
+\termref{basic}{basic model} satisfying the \termref{directional}{directional guarantee} at fixed
+\(0<\eps<1/2\) obeys, for either owner \(i\),
+\[
+ \log |A_i|+\ceil{L_{\bar i}}\log |C_i|+1
+       =\Omega(\log^2 N),\qquad
+ (B+1)L_{\bar i}=\Omega(\log^2 N).
+\]
+The constants may depend on the error and the interior cutoff.
+\end{proposition}
+\begin{proof}
+\leavevmode
+\begin{enumerate}
+\item \textbf{Propose the openings.}
+The sender has \(x\in\mathcal Z_i\) and the receiver has
+\(y\in\mathcal Z_{\bar i}\). Write \(p_y=p_{\bar i,y}\),
+\(m(b)=\max_y p_y(b)\), \(L=\sum_b m(b)\), and \(K=\ceil{L}\).
+Using public coins draw \(K\) independent proposals \(b_j\) from
+\(m/L\). The sender independently draws one pure plan from its
+witnessing mixture for \(x\). Send its opening \(a\) once and
+its tuple of replies for each proposed pair \((a,b_j)\). This is
+possible because every rank-two query is determined by the \termref{opening}{openings}.
+A single index for the resulting list costs at most
+\(1+\log|A_i|+K\log|C_i|\) bits.
+
+\item \textbf{Reconstruct the opening law.}
+The receiver accepts each proposal independently, given the proposals,
+with probability \(p_y(b_j)/m(b_j)\), using the first one accepted.
+Proposals with \(m(b_j)=0\) never occur. Each trial succeeds with
+probability \(1/L\), so some proposal is accepted with probability at
+least \(1-e^{-1}\). Conditional on success the selected opening has law
+\(p_y\), independently of the sender's plan. The receiver now draws
+its own plan from the witnessing mixture for \(y\) conditional on that opening and
+computes its replies. Thus the selected transcript has exactly the law
+of the two independently drawn plans playing against one another.
+
+\item \textbf{Extract a differing coordinate.}
+Use this transcript on both records, as in \prop{address}. With
+probability at least \(1-2\eps\) the two verdicts differ, so the judge's
+address is a differing coordinate. The receiver can output the address
+without knowing the sender's record. The overall success probability
+is at least \((1-e^{-1})(1-2\eps)>0\). All sampling can use separate
+parts of a public random string. Finite distributions can also be
+approximated by dyadic laws to arbitrarily small total variation error
+in this finite simulation. The lemma gives the first bound.
+Every tuple of reports is attainable by constant local functions, so
+\(|A_i||C_i|\le 2^{B+1}-1\). Since \(K\le2L\), the second bound follows.\qedhere
+\end{enumerate}
+\end{proof}
+
+In the honest policy of \namedref{Construction}{entire} only the label
+depends on the record at stage one. Hence \(L_+=L_-=1\) on the
+respective layers. The \(O_\eps(\log^2 N)\) cost is therefore
+optimal among basic height-two protocols admitting directional
+witnesses with even one \(L_i\) bounded independently of \(N\).
+A logarithmic protocol would require
+\(\min(L_+,L_-)=\Omega(\log N)\). Thus the openings of
+\emph{each} advocate would have \termref{leakage}{maximal leakage} at least
+\(\log\log N-O(1)\) bits even within a single verdict class.
+Holland et~al.~\cite{holland} study the related question of how much a transcript
+can reveal about a hidden variable while maintaining verdict
+accuracy.
+
+\Needspace{6\baselineskip}
+\subsection*{Private questions from a referee}\label{refereebatches}
+
+In \thm{tworesult} the advocates generate the challenges. A
+referee can generate them independently of the input, but then
+its questions and the answers form a single unit of interaction.
+
+\begin{definition}[A batch of private questions]\label{def:batch}%
+\resultmark[3]{Definition}{def:batch}{A batch of private questions}
+The two teams know \(z\) and draw independent classical plans as in
+\namedref{Definition}{def:order}. In a \defterm{batch}{batch}, a random referee
+sends one private question to each of finitely many fresh copies.
+Each copy sees only its own question and replies once, using its
+team's plan. All questions in a batch are determined before any of
+its replies. The first batch depends only on the rules and the
+referee's independent tape. A later batch may also use earlier
+answers. The referee receives every answer and can authenticate
+one original bit after the last batch. We count all question and
+answer bits, including framing. The correctness condition is
+\eqref{eq:secure}, averaging also over the referee's tape.
+\end{definition}
+
+\begin{theorem}[One and two batches]\label{batches}%
+\resultmark[3]{Theorem}{batches}{One and two batches}
+For fixed \(0<\eps<1/2\), on each of the three tasks the optimum
+communication with private referee questions is
+\(\Theta(\log^2 N)\) for one \termref{batch}{batch} and \(\Theta(\log N)\) for
+two. The upper bounds apply to polynomial-size circuit families.
+\end{theorem}
+\begin{proof}
+\leavevmode
+\begin{enumerate}
+\item \textbf{Prove the lower bounds.}
+
+For one batch give a sender a positive record and a receiver a
+negative one from \(\mathcal Z_+,\mathcal Z_-\). Generate the
+referee tape and all questions with public coins. Each party
+simulates its team's directional witness using independent coins,
+supplying each copy only its own question. For fixed questions
+the answer menus factor across teams, so the sender can index
+its answer tuple in \(B+1\) bits. The receiver can now compute
+the address without evaluating the verdict. Coupling both plays
+as in \prop{address} yields a difference with probability at least
+\(1-2\eps\). Apply \lem{lem:layer-relation} and decode a purchase
+difference in the audit case. For any number of batches the
+transcript still coincides on both records by induction. For each
+fixed tape it gives fewer than \(2^{B+1}\) possible addresses.
+The counting argument of \prop{address} gives \(\Omega(\log N)\).
+
+\item \textbf{Use one batch.}
+
+Use \(T\) trials, the first table of \eqref{eq:table} with zero
+shift, a single label copy per team with fixed question and fresh
+data, proof and vector copies for each trial. Choose a uniform
+private \(J\in[T]\). In every other trial independently audit
+each team by \lem{hidden}, routing the probe as in
+\namedref{Construction}{trial}. In \(J\) give the two \termref{data}{data copies} the
+same fresh uniform seed. Set unused fields to legal defaults.
+The label is unnecessary for choosing probes, so all questions can
+go out together. Honest teams answer for \(z\) with \termref{canonical}{canonical proofs}.
+
+On agreement return the common label. Otherwise a sole audit
+failure loses, a double failure gives zero and if all audits
+pass compare in \(J\) as in \namedref{Construction}{entire}. Fix a pure
+opponent with opposite label. Its tables are fixed before \(J\).
+If \(g\ge1\) trials are bad, the probability of reaching a bad
+\termref{comparison}{comparison} is at most
+\[
+ \frac{g}{T}(1-\alpha)^{g-1}
+ \le \frac1T\sum_{j=0}^{g-1}(1-\alpha)^j
+ \le\frac1{\alpha T}.
+\]
+Indeed, the other \(g-1\) bad tables are tested independently.
+The probability is zero if \(g=0\). For good \(J\) the hypothetical
+comparison, evaluated even if an audit stops play, errs with
+probability at most \(4\delta+\eta\) by \lem{rows} and \lem{find}.
+
+\item \textbf{Use two batches.}
+
+Use the second table. Collect the label, coarse, proof and vector
+answers first. In the second batch ask two fresh copies on each
+team for blocks. For an audit send both the same row address,
+including the \termref{mask}{mask} for a data probe. In \(J\) select level \(a\)
+from the coarse answers at seed \(s\), draw a fresh uniform \(w\)
+and send \((s,w)\) and \((s,w\oplus e_a)\). Each copy sees only
+one pair. The audit estimate is unchanged. Conditional on \(s\),
+\(a\) is independent of \(w\), so the two rows are marginally
+uniform. As in \thm{threeresult} the good-trial error is at most
+\(8\delta+\eta\).
+
+\item \textbf{Choose the parameters and count the communication.}
+For both constructions choose \(\eta=\eps/4\), \(\delta=\eps/32\)
+and \(T\ge 2/(\alpha\eps)\). Honest replies pass all audits.
+Averaging over opposing plans gives the required security.
+The number of copies depends only on \(\eps\). Each question costs
+\(O_\eps(\log N)\) bits for polynomial-size circuits. The replies
+cost \(O_\eps(\log^2 N)\) bits in total with all blocks and
+\(O_\eps(\log N)\) bits with masks.\qedhere
+\end{enumerate}
+\end{proof}
+
+\Needspace{9\baselineskip}
+\section{Self-play and audit error}\label{equilibrium}
+
+Pay \(+\) the verdict \(J_z\) and \(-\) its negative. When do
+incentives to change one's own play control the error of the
+two policies actually played?
+
+\Needspace{5\baselineskip}
+\begin{proposition}[Incentives on a fixed record]\label{regret}%
+\resultmark[2]{Proposition}{regret}{Incentives on a fixed record}
+For a strategy profile \((\mu_+,\mu_-)\) let \(\rho_i\) be the
+largest increase in expected payoff owner \(i\) can obtain by a
+unilateral deviation. With the directional guarantee,
+\[
+ \Pr(J_z\ne f(z))\le
+ \begin{cases}
+   \eps+\rho_+& f(z)=1,\\
+   \eps+\rho_-& f(z)=0 .
+ \end{cases}
+\]
+\end{proposition}
+\begin{proof}
+On a positive input \(+\) can deviate to secure
+\(\E J_z\ge1-\eps\). The current expectation is at least
+\(1-\eps-\rho_+\). On a negative input \(-\) can deviate to
+secure \(\E(-J_z)\ge-\eps\). Thus \(\E J_z\le\eps+\rho_-\).
+\end{proof}
+
+A \(\rho\)-approximate Nash equilibrium, meaning a profile with
+both gains at most \(\rho\), therefore gives error at most
+\(\eps+\rho\) on that record. Evaluating a sequence of profiles
+also requires a rule for choosing the two policies.
+
+\Needspace{6\baselineskip}
+\subsection*{Independent and paired checkpoints}
+
+Fix a distribution \(\mathcal D\) on promised records. Policies
+\(u,v\) assign distributions on \(P_+,P_-\), respectively, to each
+\(z\). With chance moves a plan specifies replies to all visible
+draws. Sample plans before chance and average over the draws in
+each payoff entry. Put
+\[
+ A_z(u,v)=\E_{u(z)\otimes v(z)} J_z(F(p)),\quad
+ A(u,v)=\E_z A_z(u,v),\quad
+ \mathcal E(u,v)=\E_z|A_z(u,v)-f(z)|.
+\]
+The last quantity is the probability of a wrong verdict.
+A \indexedterm{checkpoint}{checkpoint} is the pair of policies saved at a particular
+training step. For \(H\ge1\) checkpoints \((u_t,v_t)\), \(1\le t\le H\),
+write \(\bar u=H^{-1}\sum_t u_t\) and \(\bar v=H^{-1}\sum_t v_t\).
+\indexedterm{independent}{Independent sampling} draws a uniform index independently for each advocate,
+so it plays \((\bar u,\bar v)\). \indexedterm{paired}{Paired sampling} uses one
+common uniform index. Put \(a_z=H^{-1}\sum_t A_z(u_t,v_t)\),
+\(a=\E_z a_z\) and \(\mathcal E_{\rm pair}=\E_z|a_z-f(z)|\).
+The signed \indexedterm{regret}{external regrets} on record \(z\) are
+\[
+ r_{+,z}=\max_u A_z(u,\bar v)-a_z,\qquad
+ r_{-,z}=a_z-\min_v A_z(\bar u,v).
+\]
+A comparator is fixed across steps but may optimise separately
+on each record. Thus \(R_i=\E_z r_{i,z}\) satisfies
+\begin{equation}\label{eq:regrets}
+ R_+=\max_u A(u,\bar v)-a,\qquad
+ R_-=a-\min_v A(\bar u,v).
+\end{equation}
+All checkpoints are evaluated on the same distribution.
+Training verdicts on unrelated records do not supply these regrets.
+
+\Needspace{5\baselineskip}
+\begin{theorem}[From regret to audit error]\label{learn}%
+\resultmark[3]{Theorem}{learn}{From regret to audit error}
+For any finite debate and sequence of policy pairs, put
+\(E_V=\E_z|V(z)-f(z)|\). With \(i=i(z)\) equal to \(+\) on
+positive records and \(-\) on negative records,
+\begin{align}
+ |\mathcal E(\bar u,\bar v)-E_V| &\le R_++R_-,\label{eq:bridge}\\
+ -\E_z r_{\bar i,z}\le\mathcal E_{\rm pair}-E_V
+       &\le \E_z r_{i,z}.\label{eq:pairbridge}
+\end{align}
+The \termref{directional}{directional guarantee} gives \(E_V\le\eps\).
+In \thm{delegated}, \(n=2m-1\) free bits determine the purchase blocks.
+For the \defterm{balanced}{balanced audit distribution}, choose a weight
+uniformly from \(\{m-1,m\}\), choose \(x\) uniformly at that weight
+and form its history. For fixed \(r\ge1\) and \(a_r\) as in
+\eqref{eq:roundpower}, every family of public \(r\)-round debates
+of cost \(o(N^{1/a_r})\) satisfies
+\[
+ \left|\mathcal E(\bar u,\bar v)-\tfrac12\right|
+       \le R_++R_-+o(1).
+\]
+The local debates of \thm{tworesult} give
+\(\mathcal E(\bar u,\bar v)\le\eps+R_++R_-\).
+Both audit bounds hold for paired sampling with \(R_++R_-\)
+replaced by \(\E_z\max_{j\in\{+,-\}}r_{j,z}\).
+\end{theorem}
+\begin{proof}
+\leavevmode
+\begin{enumerate}
+\item \textbf{Compare both verdicts with the value.}
+By minimax, both \(A_z(\bar u,\bar v)\) and \(V(z)\) lie in
+\([a_z-r_{-,z},a_z+r_{+,z}]\). Its expected width is \(R_++R_-\).
+The reverse triangle inequality gives \eqref{eq:bridge}, the usual
+zero-sum regret argument~\cite{freund}. For paired sampling,
+\[
+ |a_z-f(z)|-|V(z)-f(z)|=(2f(z)-1)(V(z)-a_z).
+\]
+This lies in \([-r_{\bar i,z},r_{i,z}]\), giving
+\eqref{eq:pairbridge} on averaging.
+
+\item \textbf{Evaluate the balanced distribution.}
+Pull the public game back to \(x\) as in \thm{delegated} and call
+its value \(V'(x)\). Its mean absolute error is
+\[
+ \tfrac12+\tfrac12\bigl(\E_{|x|=m-1}V'(x)-\E_{|x|=m}V'(x)\bigr).
+\]
+If the absolute difference were at least \(\gamma>0\) along a
+subsequence, \thm{layer} would give
+\(B+1=\Omega_{r,\gamma}(n^{1/a_r})\) there. Since \(n=\Theta(N)\),
+this contradicts the cost bound. Apply \eqref{eq:bridge} and
+\eqref{eq:pairbridge}.\qedhere
+\end{enumerate}
+\end{proof}
+
+\noindent\textbf{Comparing the two sampling rules.}
+Write \(D=\E_z r_{i(z),z}\) and \(W=R_++R_-\).
+On balanced audits, \(D\) is the mean of the \(+\) regret on
+overdrafts and the \(-\) regret on records without an overdraft,
+with equal weight on the two classes. Let \(\rho_{i,z}\) denote
+the gain of \prop{regret} at \((\bar u,\bar v)\) on \(z\).
+The error difference between the two sampling rules is
+\[
+ \mathcal E_{\rm pair}-\mathcal E(\bar u,\bar v)
+     =D-\E_z\rho_{i(z),z},\qquad 0\le\E_z\rho_{i(z),z}\le W .
+\]
+Indeed, on a positive record the difference is
+\(A_z(\bar u,\bar v)-a_z=r_{+,z}-\rho_{+,z}\), and on a negative
+record it is \(a_z-A_z(\bar u,\bar v)=r_{-,z}-\rho_{-,z}\).
+The two gains sum to \(r_{+,z}+r_{-,z}\). Thus when \(W\to0\), the two
+sampling errors converge to each other exactly when \(D\to0\).
+
+\Needspace{5\baselineskip}
+\begin{example}[Every training pair can be wrong]\label{pairs}%
+\resultmark[3]{Example}{pairs}{Every training pair can be wrong}
+Fix an integer \(K\ge1\). Take one uniform bit \(z\), with
+\(f(z)=z\). Both sides simultaneously send a symbol in \(\{\star,1,\ldots,K\}\). The judge reads \(z\)
+and returns it unless the two symbols are the same number, in
+which case it returns \(1-z\). Either side can force the truth by
+sending \(\star\). At step \(t=1,\ldots,K\) have both sides send
+\(t\) on both inputs. Every paired verdict is wrong.
+On \(z=1\) a best fixed reply by \(+\) gets one, and on \(z=0\)
+it gets \(1/K\). The minimising replies by \(-\) give \(1-1/K\)
+and zero respectively. Since \(a=1/2\), each regret is \(1/(2K)\).
+\termref{independent}{Independent draws} err with probability exactly \(1/K\), attaining
+\eqref{eq:bridge}. As \(K\) grows, both regrets go to zero
+and the error under \termref{paired}{paired sampling} stays at one.
+\end{example}
+
+\begin{example}[Zero regret in one fixed game]\label{pairedfixed}%
+\resultmark[3]{Example}{pairedfixed}{Zero regret in one fixed game}
+Remove \(\star\) from \namedref{Example}{pairs} and fix
+\(K\ge\max\{3,1/\eps\}\) for any prescribed \(\eps>0\).
+Either advocate can secure error \(1/K\) by playing uniformly.
+Cycle through the \(K\) matching pairs on both records. After
+any whole number of cycles each opponent is marginally uniform,
+so every fixed reply gives expected verdict \(1-1/K\) on \(z=1\)
+and \(1/K\) on \(z=0\). Hence
+\[
+ r_{+,1}=1-1/K=-r_{+,0},\qquad r_{-,z}=-r_{+,z}.
+\]
+Both regrets average to zero. Every paired verdict is wrong,
+whereas independent sampling errs with probability \(1/K\).
+The upper bound in \eqref{eq:pairbridge} is attained.
+\end{example}
+
+\Needspace{10\baselineskip}
+\begin{example}[Zero average regret on balanced audits]\label{pairedaudit}%
+\resultmark[3]{Example}{pairedaudit}{Zero average regret on balanced audits}
+Fix \(0<\eps<1/2\), put \(K=\ceil{1/\eps}\) and \(p=1/K\).
+Use the audit debate of \thm{tworesult} or \thm{threeresult}
+at error \(p\). Add a flag (active or passive) and an index in
+\([K]\) to each first-stage header. All reports are still sent,
+and every query ignores the two new fields. Let \(E\) indicate
+that the indices match. The judge uses the following rule.
+\begin{enumerate}
+\item If both are active, use the original verdict.
+\item If just \(i\) is active, return \(b_i\oplus E\).
+\item If neither is active, return \(E\).
+\end{enumerate}
+Either advocate secures the truth by playing its honest policy
+actively with an independent uniform index. Against a fixed opposing
+plan the first case has error at most \(p\), the second exactly
+\(p\), and the third cannot occur. The variant retains the order,
+the read limit and the communication bounds, adding only
+\(2(1+\ceil{\log K})\) bits.
+
+\Needspace{6\baselineskip}
+At checkpoint \(t\in[K]\) both advocates use index \(t\).
+On each record \(i(z)\) is active and uses the original honest
+policy for all other reports. Its opponent is passive and uses
+fixed legal defaults. Every paired verdict is wrong.
+Under independent sampling the active advocate secures error at
+most \(p\), while the uniform passive advocate forces error at
+least \(p\) against every deviation. Indeed an active deviation
+has error \(p\) or \(1-p\) according to its label, and a passive
+deviation also has one of these errors. Hence the two marginal
+policies form a saddle point with error \(p\). It follows that
+\[
+ (r_{+,z},r_{-,z})=
+ \begin{cases}
+ (1-p,-(1-p)) & f(z)=1,\\
+ (-(1-p),1-p) & f(z)=0 .
+ \end{cases}
+\]
+On the balanced audit distribution \(R_+=R_-=0\), while
+\(\mathcal E_{\rm pair}=1\) and \(\mathcal E(\bar u,\bar v)=p\).
+The same equalities hold after any whole number of cycles.
+\end{example}
+
+\Needspace{6\baselineskip}
+\subsection*{Restricted policies}
+In \namedref{Example}{pairs}, restrict both advocates to the single policy
+that always sends the symbol \(1\). Each has zero regret against
+its restricted class, yet even independent draws always give the
+wrong verdict. The comparator in \eqref{eq:regrets} can instead
+choose \(\star\) on the records where a match hurts its side.
+
+\Needspace{6\baselineskip}
+\subsection*{Exact directional security in a fixed game}
+Fix a game with \(V(z)=f(z)\) on every record. At one record let
+\(p,q\) be the marginal laws on the plan sets, \(\pi\) any
+coupling and \(d_{ij}\) the error probability for plans \(i,j\).
+Put \(m_*=\min(|P_+|,|P_-|)\).
+Summing over \(p_iq_j>0\) gives
+\(\sum_{ij}\pi_{ij}^2/(p_iq_j)\le m_*\), since
+\(\pi_{ij}\le q_j\) bounds each row sum by one and
+\(\pi_{ij}\le p_i\) does the same for columns. Cauchy--Schwarz
+and \(d_{ij}^2\le d_{ij}\) give
+\[
+ \left(\sum_{ij}\pi_{ij}d_{ij}\right)^2
+ \le m_*\sum_{ij}p_iq_jd_{ij}.
+\]
+Averaging over records and using \eqref{eq:bridge} bounds the
+paired error by \(\sqrt{m_*(R_++R_-)}\). The dependence on the
+plan sets explains why \namedref{Example}{pairs} can evade this conclusion
+as \(K\) grows.
+
+\Needspace{6\baselineskip}
+\subsection*{A proposed paired audit experiment}
+At balance zero, changing \(011\) to \(110\) on slots \(P,G,P\)
+introduces an overdraft without changing later balances. To test
+the exact distribution of \thm{learn}, instead use the schedule of
+\thm{delegated} with \(n=2m-1\).
+Draw \(X\) uniformly at weight \(m-1\) and flip a uniformly
+chosen zero \(j\) to one. The resulting \(Y\) is uniform at
+weight \(m\), since each such word has \(m\) predecessors.
+In the encoded records the purchase at \(2n+j\) moves to
+\(m-1+j\) and all other entries agree. The balances after the
+first purchase interval are zero and \(-1\), respectively.
+Weighting the two records equally gives the balanced distribution,
+independently of how the checkpoint indices are chosen.
+
+Keep each pair together in a held-out set. Fix the speakers,
+waiting times and one \termref{read}{trusted read} while varying
+disclosure. Cross checkpoints independently and keep the original
+pairs as a control. Report communication, preparation time
+and separate false clearance and false alarm rates. The theorem controls the
+mean of the two error rates. Where feasible, report signed regrets
+by verdict class and the quantity \(D\) following \thm{learn} to
+detect cancellation as in \namedref{Example}{pairedaudit}.
+Restricted policies can miss profitable deviations, and performance
+on training logs need not transfer to fresh records.
+
+\Needspace{9\baselineskip}
+\section{Conclusion}\label{conclusion}
+
+At fixed depth disclosure can raise communication polynomially,
+even on a synchronous machine. Given the same question, a copy
+must reuse its reply across comparisons and consistency tests.
+By \prop{wait} sequential execution preserves this constraint if
+each copy sees exactly its query. No choice of messages or judge
+recovers the saving in a fixed number of public rounds. With more
+rounds the advocates can resolve a dispute one gate at a time.
+
+The cost of preparing these replies remains substantial. With
+\(\eps=1/10\) our choice \(T\ge18/(\alpha\eps)\) gives at least
+\(360q\) \termref{trial}{trials}, hence \(2160q\) \termref{separate}{separate exchanges} in
+\thm{tworesult}. \namedref{Example}{seedbudget} gives \(2^{9442}\)
+seed rows at \(N=10^6\). For these parameters the coarse string
+has \(224\cdot21=4{,}704\) bits, and a fine block has
+\(104(20+21+34)=7{,}800\) bits. Sending the specified raw
+fields in both directions of every trial therefore costs at least
+\[
+ 2(360q)(4{,}704+21\cdot7{,}800)=121{,}322{,}880q
+ \quad\text{bits}
+\]
+for data replies alone. Sending both complete records takes
+\(2{,}000{,}000\) bits. The saving proved here is asymptotic.
+
+With \(O(\log N)\) bits, exact public debate takes
+\(\Theta(\log N)\) rounds. For fixed \(0<\eps<1/2\) our bounds
+leave a gap between \(\Omega(\log N/\log\log N)\) and \(O(\log N)\)
+rounds. It also remains open whether preparation can be nearly
+linear in the audited computation and whether varying the opening
+laws suffices for logarithmic \termref{cost}{communication} in two stages.
+
+\Needspace{7\baselineskip}
+\subsection*{Broader impact}
+A cheap dispute procedure could make some recorded violations easier
+to contest. It could also give unwarranted confidence in a compromised
+log or in copies which exchange information through a shared cache.
+A deployment would need an independent mechanism for authenticating
+events, an audit of information flows and a way to escalate disputed
+cases to human review. The error parameter bounds a single idealised
+decision. It gives no bound on the harm of repeated authorisations.
+
+\Needspace{11\baselineskip}
+\section{Related work}\label{related}
+
+\Needspace{6\baselineskip}
+\subsection*{What the judge can inspect}
+Brown-Cohen et~al.~\cite[\S4 and Definition~5.2]{doublydebate} study public
+rounds and extend them to allow cross-examination of separate
+copies. The comparison here fixes
+one authenticated record bit and charges every report. In
+particular, the circuit descent of Brown-Cohen et~al.~\cite[Theorem~5]{debatequeries}
+controls the verifier's queries. In \lem{descent} we count every
+choice sent, including choices at gates the judge never visits.
+
+\Needspace{6\baselineskip}
+\subsection*{Competing provers}
+Correctness with any one honest participant also appears in
+refereed delegation \cite{refereed}. For circuit evaluation,
+Kol and Raz~\cite{kol} allow a verifier to query the low-degree extension of
+the input at a random point. Such a value can depend on many
+input bits. Here the judge can authenticate only a single original
+bit. The private referee in \thm{batches} questions
+competing teams, as in Gutoski~\cite{mix-teams}. Our teams use shared
+classical plans within each side. Gutoski allows no-signalling
+correlations within a team, for which a fixed table of local
+answers need not exist.
+
+\Needspace{6\baselineskip}
+\subsection*{Oversight and learning}
+Empirical work studies the judgements people and models make
+after reading debates \cite{khan}. Partial observability also
+affects the feedback used to train agents \cite{lang}. Our
+question concerns the information available to the advocates'
+copies, with a specified terminal rule for the judge.
+Prover-estimator and sensitive debate address the cost of
+defending decompositions against strategic objections
+\cite{estimator,sensitive}. Other approaches use a single
+prover with structured or robust oracle access \cite{chen}
+or allow the verifier to rewind the prover \cite{rewind}.
+Our judge can read a raw bit even when changing that bit
+reverses the decision. We analyse the cost of communicating
+under that constraint and separate it from the cost of preparing
+the policies.
+
+\Needspace{15\baselineskip}
+\appendix
+
+\section{Public pasts, replay and causal separation}\label{struct}
+\Needspace{6\baselineskip}
+\subsection*{Orders and disclosure}\label{which}
+An order is a \defterm{round}{round order} if a map \(r\) to a finite
+chain satisfies \(e<d\) exactly when \(r(e)<r(d)\).
+
+\Needspace{5\baselineskip}
+\begin{proposition}[Public pasts]\label{order}%
+\resultmark[3]{Proposition}{order}{Public pasts}
+A finite order is a \termref{round}{round order} if and only if the relation
+\(e\sim d\), meaning that neither \(e<d\) nor \(d<e\), is
+transitive. In that case the nonempty rounds are unique up to
+order-preserving renumbering.
+\end{proposition}
+\begin{proof}
+In a round order \(\sim\) means equality of round numbers. Conversely,
+transitivity makes the reflexive symmetric relation \(\sim\) an
+equivalence. If \(e<d\) and \(e'\sim e\), then \(d<e'\)
+contradicts transitivity of \(<\), and \(d\sim e'\) contradicts
+transitivity of \(\sim\). Hence \(e'<d\), and symmetrically
+\(e'<d'\) for all \(d'\sim d\). The classes are totally ordered,
+giving exactly the required rounds.
+\end{proof}
+
+The chains \(a<a'\), \(b<b'\) of \namedref{Figure}{fig:wait} have
+\(a\sim b\sim a'\) but \(a<a'\). With any number of disjoint
+exchanges an earliest opening becomes visible at every reply
+in a public schedule.
+
+\Needspace{6\baselineskip}
+\subsection*{A spacetime realisation}\label{space}
+Locate the exchanges at sites spaced \(L\) apart in one rest
+frame. Issue the questions at time zero and collect local replies
+at \(\tau\), with \(0<c\tau<L\) for light speed \(c\). The local
+squared interval is \(c^2\tau^2>0\), every cross-site interval
+at most \(c^2\tau^2-L^2<0\). A boost of velocity \(v\) along
+the line changes the time difference between neighbouring
+\termref{opening}{openings} to \(-vL/(c^2\sqrt{1-v^2/c^2})\). Their temporal
+order can reverse while their causal pasts are unchanged.
+The teams distribute plans in the common past and the judge
+collects reports in the common future. Relativistic multiprover
+experiments exploit this separation \cite{mix-space}. It suffices
+for \sect{two} with classical shared plans. \namedref{Section}{three}
+also restricts delivery inside a light cone.
+
+\Needspace{10\baselineskip}
+\subsection*{Public replay with a fixed honest plan}
+\Needspace{5\baselineskip}
+\begin{proposition}[Replay against a fixed plan]\label{replay}%
+\resultmark[3]{Proposition}{replay}{Replay against a fixed plan}
+At zero error a debate of height \(r\) has a public simultaneous
+simulation in \(r\) rounds. It preserves the transcript cost with fixed
+fields. Given only the encoding bound of \namedref{Definition}{def:bill},
+a cost of \(B+1+2r\) suffices.
+\end{proposition}
+\begin{proof}
+At zero error each support point of an honest mixture beats
+every pure opponent, since any failure there has positive mass.
+Fix such a plan \(p\) and play by ranks using the old queries.
+For a public opponent \(\tau\), prescribe its observed report
+on each encountered query, filling the unused rows arbitrarily.
+This defines a local opponent \(R(p,\tau)\) reproducing the
+transcript by induction on rank.
+
+Let \(A_{i,j}\) be the tuple alphabet for owner \(i\) at rank \(j\).
+Constant reply functions realise every tuple, so
+\(\prod_{i,j}|A_{i,j}|<2^{B+1}\). Sending one index per tuple
+costs \(\sum_{i,j}\ceil{\log|A_{i,j}|}<B+1+2r\). Fixed fields
+can simply be concatenated.
+\end{proof}
+
+The replay opponent depends on the private draw. For example,
+let one advocate open with a fair bit. After disclosure an opponent
+can copy the bit at a reply whose original query was constant.
+Any original opponent independent of the draw matches it with
+probability \(1/2\). Thus a single local opponent need not replay
+the law against a mixed plan.
+
+\Needspace{8\baselineskip}
+\subsection*{Exact rounds and communication}\label{exact}
+\begin{proof}[Zero-error bounds in \namedref{Theorems}{roundmain} and~\ref{matched}]
+\leavevmode
+\begin{enumerate}
+\item \textbf{Replay \(r\) rounds in \(r+1\) speeches.}
+Pre-sample a public draw at each history and a terminal address
+and rule at each leaf. The table has finite support and is
+independent of the record. At zero error each support plan of a
+directional witness wins against every pure opponent on every
+positive-probability table. A single failure would have positive
+mass. Fix any table in the support for all records. Pad early stops
+by forced moves.
+
+Order odd rounds as \(+,-\) and even rounds as \(-,+\), disclosing
+each move immediately. The honest plan ignores the extra information.
+Against it, prescribe the opponent's realised move at each visited
+original history and complete the plan arbitrarily elsewhere.
+This replays the path as in \prop{replay}. Merge the two successive
+moves of the same speaker at each round boundary into one choice
+of a legal pair.
+
+Replace \(+\) choices by OR and \(-\) choices by AND. The formula
+computes \(f\) on the promise, since \(+\) forces one on positive
+records and \(-\) forces zero on negative records. The leaves are literals or constants indexed by distinct
+paid transcripts. The formula has depth at most \(r+1\) and at most
+\(s=(r+1)(2^{B+1}-1)\) gates. The same count holds for any basic
+debate of height \(r\). Group by owner and rank and replay each
+path at the original queries, counting the original transcripts.
+
+\item \textbf{Bound the average sensitivity.}
+Keep parity on \(n=N\) bits. For thresholds and audits substitute
+literals and constants as in \cor{gap} and \thm{delegated} to obtain
+majority on odd \(n=\Theta(N)\) bits. Write \(F\) for the resulting
+function and \(\operatorname{as}(F)\) for the expected number
+of pivotal bits under the uniform law. Every variable needs a leaf,
+so \(n<2^{B+1}\). For \(1\le r\le\log N\) this gives
+\(r\le\log n+O(1)=O(B+1)\), and the gate count gives
+\(\log(s+1)\le B+1+\log(r+1)\). Rossman's formula
+bound~\cite[Theorem~4 in the preprint]{rossman} gives
+\[
+ r\,\operatorname{as}(F)^{1/r}=O(r+\log(s+1))=O(B+1).
+\]
+Parity has sensitivity \(N\), giving \(B=\Omega(rN^{1/r})\).
+For majority the other bits must tie, giving
+\(\operatorname{as}(F)=n2^{1-n}\binom{n-1}{(n-1)/2}
+=\Theta(\sqrt n)\). Thus on all three tasks \(B=O(\log N)\)
+forces \(2^{x/2}=O(x)\) for \(x=(\log N)/r\), so \(x=O(1)\).
+Larger \(r\) already satisfy the round bound. \prop{exactpublic}
+gives the matching upper bound.
+
+\item \textbf{Descend through disputed parities.}
+Pad by public zeros to \(b^r\) bits for \(b=\ceil{N^{1/r}}\).
+In each round both advocates send the parities of the \(b\)
+equal parts of the current block. Each first-round vector
+has XOR equal to that advocate's root claim. Return
+the common claim on agreement. Otherwise descend to the first
+disputed subblock. At each later round check each XOR against
+that advocate's parent claim. A sole failure loses and two failures
+give zero. If both pass, the vectors still differ. Follow their
+first difference. At a leaf return the root claim of the advocate
+matching the actual or padded bit. A truthful advocate passes
+every check and wins. This costs at most \(2rb\) bits, with fixed
+fields on a round order if play is padded after stopping.
+
+In particular \(b=2\) suffices for \(r=\ceil{\log N}\) when \(N\ge2\).
+For \(r=2\) use one exchange each way in \thm{matched}, with
+singleton menus elsewhere. The opening gives the row parities
+of a \(b\)-by-\(b\) array. An honest reply sends the first row
+where the incoming vector differs from the true parities, or a
+default if none. This identifies the disputed row from the
+opponent's opening alone whenever the root claims differ. The
+same judge works under both rules at cost \(4b\).\qedhere
+\end{enumerate}
+\end{proof}
+
+\Needspace{9\baselineskip}
+\section{Public lotteries and private terminal randomness}\label{lowapp}\label{lottery}
+Consider a public game of cost \(B\) on \(n\) bits with
+\(D_n(V)\ge\gamma>0\) in at most \(r\ge1\) rounds. We remove the
+chance moves while retaining a gap of at least \(\gamma/2\).
+\begin{enumerate}
+
+\item \textbf{Fix the initial public draw.}
+Pad early stops with singleton actions. Fix an orientation of
+the signed layer difference at the root so that it is positive.
+Since the initial public draw is observed by both owners,
+\(V(z)=\E_\omega V_\omega(z)\), where \(V_\omega\) denotes the
+\termref{value}{continuation value} after that draw. The signed difference is
+linear, so some outcome retains at least the original gap
+in this orientation. Fix it for all \(z\). This step only
+preserves a \termref{gap}{layer gap} and need not preserve security on each
+record.
+
+\item \textbf{Group the remaining lotteries.}
+Group each later lottery with the preceding action pair,
+including the terminal judge's tape after the final pair.
+For a single read the terminal tape has at most \(4n\)
+relevant outcomes per transcript, given by its address and
+unary Boolean rule.
+
+\item \textbf{Approximate each lottery by a list.}
+At each chance node sample a list of \(K\) outcomes independently
+from its law, where
+\[
+ \beta=\gamma/(4r),\qquad
+ K=\ceil{\frac{(n+1)\ln 2+1}{2\beta^2}}=O_\gamma(r^2(n+1)).
+\]
+The probability that the sample mean of the original continuation
+values differs from its expectation by more than \(\beta\) anywhere
+on the cube is at most \(2^{n+1}\exp(-2K\beta^2)<1\).
+Choose a successful list separately at every node. By backward
+induction and the Lipschitz property, uniform draws from these
+lists change the root value pointwise by at most \(r\beta\).
+The gap remains at least \(\gamma/2\).
+
+\item \textbf{Simulate each list by simultaneous moves.}
+Append a residue modulo \(K\) to each advocate's action. Their
+sum indexes the list for that action pair. Either advocate can
+make the sum uniform conditional on both base actions by using
+an independent uniform residue. Indeed, if one side chooses a
+uniform residue independently of its base action, then conditional
+on both base actions and the other residue the sum is still uniform.
+Either side can combine this choice with its optimal mixture for
+the averaged matrix. These two strategies give the lower and
+upper value inequalities, respectively. Following the public
+residues, each continuation is a copy of the subgame for the
+selected outcome. Backward induction therefore preserves the
+value of the game with sampled lists. Disclosure of the last
+index precedes no further move.
+
+\item \textbf{Count the transmitted bits.}
+Each base action has an index of \(B+1\) bits in its current
+menu. Decode chronologically, recovering the lottery outcomes
+from the action pairs and residues. This deterministic simulation
+uses the same \(r\) rounds, the same read cap and at most
+\(2r(B+1+\ceil{\log K})\) bits.
+\end{enumerate}
+
+\Needspace{5\baselineskip}
+\begin{remark}[Uniform inputs]\label{mean}%
+\resultmark[2]{Remark}{mean}{Uniform inputs}
+For parity on the uniform \(n\)-cube, a public game as in
+\thm{layer} satisfies, at fixed \(r\ge1\) and \(0<\gamma\le1/2\),
+\[
+ \E_z|V(z)-\parity(z)|\le\tfrac12-\gamma
+ \quad\Longrightarrow\quad
+ B+1=\Omega_{r,\gamma}(n^{1/a_r}).
+\]
+To see this, choose a uniform coordinate and fill all other
+positions with independent fair bits. Complete the chosen
+coordinate to give an odd word \(X\) and an even word \(Y\).
+Each is uniform on its parity class, since for any chosen
+coordinate each completion is a bijection onto that class. Thus
+\[
+ \E[V(X)-V(Y)]=1-2\E_z|V(z)-\parity(z)|\ge2\gamma .
+\]
+Let \(S\) count the ones outside the chosen coordinate. Conditional
+on \(S=s\), the endpoints are uniform on the layers of weights
+\(s,s+1\) by permutation invariance, with their order determined
+by the parity of \(s\). Since \(S\) is binomial with \(n-1\) fair
+trials, Chebyshev gives
+\(\Pr[|S-(n-1)/2|>(n-1)/4]\le4/(n-1)\) for \(n>1\).
+For sufficiently large \(n\) this is less than \(\gamma\).
+The difference is at most one, so some \(s\) in the central
+interval has conditional mean difference at least \(\gamma\).
+
+Put \(m=1+\min(s,n-1-s)\) and \(h=2m-1=\Theta(n)\).
+Append \(s-m+1\) ones and \(n-s-m\) zeros to each word on \(h\)
+bits. The two middle layers of this smaller cube map to weights
+\(s,s+1\).
+A uniform permutation of all \(n\) positions makes each image
+uniform on its layer. Averaging the signed difference in the
+odd-minus-even order therefore gives a single permutation for
+which the induced value \(V'\) has \(D_h(V')\ge\gamma\). Fix it in the
+protocol. The communication is unchanged and each read becomes
+a constant or one read. Apply \thm{layer} to this game.
+\end{remark}
+
+\Needspace{9\baselineskip}
+\section{The disagreement sketch}\label{findproof}
+\Needspace{7\baselineskip}
+\proofanchor{find}
+\begin{proof}[Proof of \lem{find}]
+\leavevmode
+\begin{enumerate}
+\item \textbf{Isolate a difference.}
+
+Recall \(\ell=\ceil{\log(2N)}\) and take \(\iota(j)\) to be the
+\(\ell\)-bit representation of \(j\), viewed in \(\F_{2^\ell}\).
+Choose independent uniform field elements \(A,B\). At level
+\(a\in[\ell]\) retain \(j\) if the first \(a\) bits of
+\(A\iota(j)+B\) are zero. Two distinct evaluations
+determine \(A,B\), so the indicators are pairwise independent with
+mean \(p=2^{-a}\). If the words differ at \(d\) addresses and
+\(X\) of these are retained, then
+\begin{equation}\label{eq:one}
+ \Pr(X=1)\ge \E X-\E[X(X-1)]=dp-d(d-1)p^2.
+\end{equation}
+Indeed \(x-x(x-1)\le\ind_{\{x=1\}}\) on the nonnegative integers.
+For \(\mu=dp\), the right side of \eqref{eq:one} is at least
+\(\mu(1-\mu)\). Put \(a_0=\ceil{\log(2d)}\) for \(d\ge1\).
+Then \(1/4<d2^{-a_0}\le1/2\), so a map \termref{isolate}{isolates a difference}
+at \(a_0\) with probability at least \(3/16\).
+
+\item \textbf{Choose a level.}
+
+Take \(R\) independent affine maps, each shared across all levels.
+For each map and level, include the parity of the retained ones
+in \(C_v(x)\). An \defterm{eligible}{eligible level} is one at which the parities
+of the two words differ for at least \(R/8\) maps. Take the largest
+\termref{eligible}{eligible} level, defaulting to level one. An isolated difference
+always produces a parity disagreement. By Hoeffding's inequality
+the probability that \(a_0\) is ineligible is at most
+\(\exp(-2R(3/16-1/8)^2)=\exp(-R/128)\).
+
+If a level larger than \(a_0+2\) is eligible, at least \(R/8\)
+maps retain a difference already at \(a_0+3\), since the retained
+sets are nested. This is impossible if \(a_0+3>\ell\).
+Otherwise a fixed map retains some difference there with
+probability at most \(d2^{-a_0-3}\le1/16\), by a union bound.
+A second application of Hoeffding gives probability at most
+\(\exp(-R/128)\) for this overshoot. Outside these two events
+the selected level belongs to
+\(\mathcal I=\{a_0,a_0+1,a_0+2\}\cap[\ell]\).
+
+\item \textbf{Reuse the maps.}
+
+Use the first \(R'\le R\) maps for all fine blocks.
+At each fixed level of \(\mathcal I\) we have
+\(1/16<d2^{-a}\le1/2\). Each map isolates a difference with
+probability at least \(15/256\) by \eqref{eq:one}. The probability
+that \emph{some} level in \(\mathcal I\) has no isolation among
+these maps is at most \(3(241/256)^{R'}\). This simultaneous
+bound precedes the choice of a level and requires no independence
+between the coarse and fine strings. Take
+\[
+ R'=\ceil{(256/15)\ln(12/\eta)},\qquad
+ R=\max\{R',\ceil{128\ln(4/\eta)}\}.
+\]
+Each of the three error bounds is then at most \(\eta/4\).
+Other integer choices meeting the same probability bounds work
+as well.
+
+\item \textbf{Recover the address and its orientation.}
+
+Set \(b=\ceil{\log(4NR'/\eta)}\). Draw one uniform
+\(u\in\F_{2^b}\) independently of all affine maps and share it
+across all levels and maps. For each of the first \(R'\) maps,
+let \(I\) be the set of retained indices at level \(a\) where
+\(x\) is one. Include in \(H_{v,a}(x)\) the triple
+\begin{equation}\label{eq:block}
+ \left(|I|,\ \bigoplus_{j\in I}\iota(j),\
+                       \sum_{j\in I}u^j\right).
+\end{equation}
+The three entries use, respectively, \(\ceil{\log(N+1)},\ell,b\) bits.
+Write \(I'\) for the corresponding set for \(x'\), and
+\(I\mathbin{\triangle}I'\) for their symmetric difference.
+For a pair of triples require that the integer counts differ by one
+and that the XOR of the two labels names a valid address \(j\).
+Require also that the two field sums add to \(u^j\). Use the first
+passing pair, with failure if there is none. When exactly one
+difference is isolated these tests pass and the larger count
+identifies the word with bit one. Otherwise, conditional on the maps
+and the chosen level, a false pass requires a root of
+\[
+                     \sum_{k\in I\mathbin{\triangle}I'} U^k+U^j .
+\]
+Unless \(I\mathbin{\triangle}I'=\{j\}\) this is a nonzero polynomial
+of degree at most \(N\) in characteristic two. A union bound over
+the \(R'\) candidates gives at most \(R'N/2^b\le\eta/4\).
+\item \textbf{Count the random bits and the reports.}
+The four error bounds sum to at most \(\eta\). The seed
+\(v\) consists of the \(R\) pairs of affine coefficients followed
+by \(u\). Its length is \(m=2\ell R+b=O_\eta(\ell)\), and
+the \termref{coarse}{coarse string} contains \(R\ell\) bits. Each block contains
+\(R'\) triples of \(O_\eta(\ell)\) bits.\qedhere
+\end{enumerate}
+\end{proof}
+
+\begin{example}[A concrete seed length]\label{seedbudget}%
+\resultmark[2]{Example}{seedbudget}{A concrete seed length}
+Set \(\eps=1/10\), \(\eta=\eps/4=1/40\) and \(N=10^6\).
+Sharper binomial tails allow \(R=224\), \(R'=104\),
+\(\ell=21\), \(b=34\). Write \(\operatorname{Bin}(r,p)\) for a
+binomial random variable with \(r\) trials and success probability
+\(p\). By monotonicity in \(p\), the four failure probabilities
+above are bounded respectively by
+\[
+ \Pr[\operatorname{Bin}(224,3/16)<28],\quad
+ \Pr[\operatorname{Bin}(224,1/16)\ge28],\quad
+ 3(241/256)^{104},\quad \frac{104\cdot10^6}{2^{34}}.
+\]
+All four are below \(1/160\), as can be checked by summing the
+binomial probabilities. Thus \(m=9442\) bits suffice.
+\end{example}
+
+\Needspace{12\baselineskip}
+\section{Sampling with a threshold gap}\label{margin}
+
+For \(F_{a,b}\) put \(g=b-a\). If \(\min(a,N-b)=\Theta(N)\)
+and \(g=O(N^{1-\xi})\) for fixed \(0<\xi\le1\), then
+\(m=1+\floor{\min(a,N-b)/g}=\Omega(N^\xi)\). By \cor{gap}
+public communication is \(\Omega(N^{\xi/a_r})\) at fixed
+\(r,\eps\), with \(a_r\) given by \eqref{eq:roundpower}.
+For \(g=\Theta(N)\) a constant sample suffices.
+
+\Needspace{5\baselineskip}
+\begin{proposition}[Two public rounds suffice for a wide margin]\label{sample}%
+\resultmark[2]{Proposition}{sample}{Two public rounds suffice for a wide margin}
+For \(F_{a,b}\) and \(0<\eps<1/2\), put
+\(k=\ceil{2(N/g)^2\ln(1/\eps)}\).
+There is a two-round public debate satisfying \eqref{eq:secure}
+with a deterministic judge, at most one read and
+\(2k(\ceil{\log N}+1)\) bits.
+\end{proposition}
+\begin{proof}
+Each advocate sends \(k\) residues modulo \(N\). Add the two
+vectors componentwise to obtain the sample addresses. Either
+advocate can make these independent and uniform by sending a
+uniform vector against any fixed opposing vector.
+
+In round two both report the sampled bits. Keep the common vector
+on agreement. Otherwise authenticate the first disputed entry and
+keep the \emph{whole} vector of whoever predicted it correctly.
+Whenever one vector is truthful this recovers the true sample,
+even if the other depends on the first round.
+
+Return one for a sample mean of at least \((a+b)/(2N)\). On either
+promised region Hoeffding bounds the error by
+\(\exp(-kg^2/(2N^2))\le\eps\). Count two address vectors and two
+bit vectors.
+\end{proof}
+
+An auditor allowed to defer between failure rates of four and six
+per cent thus needs \(O_\eps(\log N)\) bits. By \eqref{eq:addr}
+this is optimal in the basic model, even with \termref{local}{local queries}.
+
+A free public draw can supply a sample much longer than the debate.
+
+\begin{corollary}[Optimal communication with a public sample]\label{free}%
+\resultmark[2]{Corollary}{free}{Optimal communication with a public sample}
+Write \(B^*\) for the minimum communication for \(F_{a,b}\)
+over all orders and local queries with an initial public draw
+and at most one \termref{read}{trusted read}. For \(0<\eps<1/2\),
+\[
+       B^*+1=\Theta_\eps\bigl(\log(1+N/g)\bigr).
+\]
+Three stages suffice for the upper bound.
+\end{corollary}
+\begin{proof}
+Use \eqref{eq:addr} and \(B^*+1\ge1\) for the lower bound.
+Publicly draw \(k=\ceil{2(N/g)^2\ln(2/\eps)}\) independent
+uniform addresses with replacement. The advocates form the sampled
+word \(y\). Apply \thm{threeresult} with error \(\eps/2\) to
+the test \(|y|\ge k(a+b)/(2N)\), compiling the integer cutoff
+into a circuit of size polynomial in \(k\). To read \(y_j\)
+inspect the record at the \(j\)-th public address.
+
+This guarantee holds for every list even against an opponent who
+sees the list before choosing a policy. Sampling adds at most
+\(\eps/2\) error by \prop{sample}. The cost is
+\(O_\eps(\log(k+1))=O_\eps(\log(1+N/g))\) bits.
+\end{proof}
+
+For cutoffs with \(\min(a,N-b)=\Theta(N)\), \cor{gap} still gives
+\(B+1=\Omega((N/g)^{1/a_r})\) at fixed \(r,\eps\) in public rounds,
+even with the sample supplied. A public source of randomness and public
+disclosure of the advocates' replies are different resources.
+
+\Needspace{12\baselineskip}
+\section{Attaining the regret bound in the finite game}\label{attain}
+
+\Needspace{5\baselineskip}
+\begin{proposition}[Exponential weights]\label{weights}%
+\resultmark[2]{Proposition}{weights}{Exponential weights}
+In any finite debate the full-information update below, run for
+\(H\ge1\) steps with \(0<\xi\le1\), gives on every record
+\[
+ r_{i,z}\le d_i:=\frac{\ln|P_i|}{\xi H}+\xi .
+\]
+Thus \(R_++R_-\le d_++d_-\) and
+\(\bigl|\mathcal E_{\rm pair}-E_V\bigr|\le\max_i d_i\)
+simultaneously for every record distribution. If \(\max_i d_i\to0\),
+paired sampling inherits the separation in \thm{learn}.
+\end{proposition}
+\begin{proof}
+\leavevmode
+\begin{enumerate}
+\item \textbf{Update the weights.}
+Maintain a weight \(w_t(p)\) for each record, side and pure
+plan \(p\), suppressing the record and side in the notation.
+Initialise \(w_1(p)=1\). At step \(t\) normalise each side's
+weights to obtain its \termref{mixed}{mixed policy}. For either side let \(g_t(p)\)
+be the expected payoff of \termref{plan}{pure plan} \(p\) against the other current
+mixture at this record, using \(J_z\) for \(+\) and \(1-J_z\)
+for \(-\). The latter differs from the original payoff by a constant.
+Update all weights by \(w_{t+1}(p)=w_t(p)\exp(\xi g_t(p))\).
+This update uses the entire payoff vector and real arithmetic.
+In the basic model, enumerating plans and evaluating the public
+rule gives the payoff matrix on the given record.
+
+\item \textbf{Bound both regrets.}
+Let \(W_t=\sum_p w_t(p)\) for the side under consideration and
+let \(b_t\) be its current expected payoff. Since
+\(e^x\le1+x+x^2\) for \(0\le x\le1\), we have
+\(W_{t+1}/W_t\le 1+\xi b_t+\xi^2\).
+On the other hand \(W_{H+1}\ge\exp(\xi\sum_t g_t(p))\) for each \(p\).
+Taking logarithms and comparing gives average gain at most
+\(d_i\) for every pure plan, hence for every fixed mixture by
+linearity. Apply \eqref{eq:regrets} and \eqref{eq:pairbridge}.\qedhere
+\end{enumerate}
+\end{proof}
+
+In the basic model we can attain the same bound with rational
+arithmetic. Choose a rational \(\tau\) strictly between \(\xi\) and
+\(2\xi\) and use \(w_{t+1}(p)=w_t(p)(1+\tau g_t(p))\).
+Then \(\ln(W_{t+1}/W_t)\le\tau b_t\), whereas
+\(\ln w_{H+1}(p)\ge\tau\sum_t g_t(p)-H\tau^2/2\)
+by \(\ln(1+x)\ge x-x^2/2\) for \(x\ge0\).
+The same comparison gives a bound per side of
+\[
+  \frac{\ln |P_i|}{\tau H}+\frac{\tau}{2}
+  \le \frac{\ln |P_i|}{\xi H}+\xi .
+\]
+
+Put \(L=\ln(|P_+||P_-|)+1\) and \(\xi=\sqrt{L/H}\) for \(H\ge L\).
+The sum is at most \(3\sqrt{L/H}\). For our local protocols
+\(\log |P_i|=\sum_{o(e)=i}|X_e|\log |M_e|\) is polynomial in \(N+S\)
+at fixed error. Enumerating the plans or the records can still
+take exponential time. This is a full-information guarantee,
+with no implication for generalisation to new records.
+
+\Needspace{16\baselineskip}
+\section{Finite checks}\label{checks}
+The accompanying script \texttt{checks.py} uses only the standard
+library of Python~3.10 or later. Run \texttt{python3 checks.py} to
+reproduce the computations.
+
+The checks cover audit encodings and couplings, grid tests, centred
+restrictions, mask permutations, hidden discrepancies, triple
+selection, prefix thresholds, circuit descent, replay and both
+regret bounds. They also check the extra header choices of
+\namedref{Example}{pairedaudit} for \(3\le K\le32\), using the two
+endpoints of the original error guarantee.
+Of \(69{,}632\) binary matrix games enumerated,
+\(54{,}002\) have nonzero layer gap and enter the fibre checks of
+\lem{countbits}. The script also checks \(46{,}080\) four-bit
+sketch comparisons and verifies the four probability bounds and
+\(9{,}442\)-bit seed in \namedref{Example}{seedbudget} by exact
+arithmetic. These finite checks neither establish the asymptotic
+bounds nor construct the general proximity verifier.
+
+\Needspace{7\baselineskip}
+\section*{Declaration of generative AI use}
+I used OpenAI's ChatGPT to review arguments and references, develop
+the counting argument in \lem{countbits} and its use in \thm{layer},
+derive the exact round bounds and the paired regret estimate,
+reconstruct the statements of \namedref{Theorems}{main} and~\ref{roundmain}
+from their proofs, revise the exposition and diagrams, prepare the
+\LaTeX{} source, and write and run finite checks. I take responsibility
+for the arguments, results and any errors.
+
+\Needspace{12\baselineskip}
+\begin{thebibliography}{99}
+\setlength{\itemsep}{.25\baselineskip plus 1pt}
+\raggedright
+\bibitem{irvingdebate}
+G.~Irving, P.~Christiano and D.~Amodei.
+AI safety via debate. 2018. \arxivref{1805.00899}.
+
+\bibitem{doublydebate}
+J.~Brown-Cohen, G.~Irving and G.~Piliouras.
+Scalable AI safety via doubly-efficient debate.
+ICML, PMLR 235, 4585--4602, 2024.
+Section and definition numbers refer to \arxivref{2311.14125}.
+\href{https://proceedings.mlr.press/v235/brown-cohen24a.html}{Proceedings}.
+
+\bibitem{winskel}
+G.~Winskel.
+Event structures: Lecture notes for the Advanced Course on Petri Nets.
+University of Cambridge Computer Laboratory, Technical Report UCAM-CL-TR-95, 1986.
+\href{https://www.cl.cam.ac.uk/techreports/UCAM-CL-TR-95.html}{Technical report}.
+
+\bibitem{ccrw}
+S.~Castellan, P.~Clairambault, S.~Rideau and G.~Winskel.
+Games and strategies as event structures.
+Logical Methods in Computer Science, 13(3), article 35, 2017.
+\href{https://lmcs.episciences.org/3966}{Journal article}.
+
+\bibitem{barnes}
+B.~Barnes and P.~Christiano.
+Writeup: Progress on AI Safety via Debate.
+AI Alignment Forum, 5 February 2020.
+\href{https://www.alignmentforum.org/posts/Br4xDbYu4Frwrb64a/writeup-progress-on-ai-safety-via-debate-1}{Research post}.
+
+\bibitem{brewer}
+G.~Irving and W.~Brewer.
+Obstacles to scalable oversight.
+Resolution, 15 December 2026.
+\href{https://resolution.org/post/obstacles-to-scalable-oversight}{Research post}.
+
+\bibitem{debatequeries}
+J.~Brown-Cohen, G.~Irving, S.~C.~Marshall, I.~Newman,
+G.~Piliouras and M.~Szegedy.
+Debate is efficient with your time. 2026. \arxivref{2602.08630}.
+
+\bibitem{mix-support}
+R.~J.~Lipton and N.~E.~Young.
+Simple strategies for large zero-sum games with applications to complexity theory.
+STOC, 734--740, 1994.
+\doi{10.1145/195058.195447}.
+
+\bibitem{hoeffding}
+W.~Hoeffding.
+Probability inequalities for sums of bounded random variables.
+Journal of the American Statistical Association, 58(301), 13--30, 1963.
+\doi{10.1080/01621459.1963.10500830}.
+
+\bibitem{paritycorr}
+J.~H{\aa}stad.
+On the correlation of parity and small-depth circuits.
+SIAM Journal on Computing, 43(5), 1699--1708, 2014.
+\doi{10.1137/120897432}.
+
+\bibitem{jst}
+H.~Jowhari, M.~Sa\u{g}lam and G.~Tardos.
+Tight bounds for \(L_p\) samplers, finding duplicates in streams, and related problems.
+PODS, 49--58, 2011. \arxivref{1012.4889}.
+\doi{10.1145/1989284.1989289}.
+
+\bibitem{mix-ur}
+M.~Kapralov, J.~Nelson, J.~Pachocki, Z.~Wang, D.~P.~Woodruff
+and M.~Yahyazadeh.
+Optimal lower bounds for universal relation, and for samplers and finding duplicates in streams.
+2017. \arxivref{1704.00633}.
+
+\bibitem{mix-pcpp}
+E.~Ben-Sasson, O.~Goldreich, P.~Harsha, M.~Sudan and S.~Vadhan.
+Robust PCPs of proximity, shorter PCPs, and applications to coding.
+SIAM Journal on Computing, 36(4), 889--974, 2006.
+\doi{10.1137/S0097539705446810}.
+
+\bibitem{paradise}
+O.~Paradise.
+Smooth and strong PCPs.
+ITCS, LIPIcs 151, article 2, 2020.
+\doi{10.4230/LIPIcs.ITCS.2020.2}.
+
+\bibitem{mix-oracle}
+T.~Ito, H.~Kobayashi and K.~Matsumoto.
+Oracularization and two-prover one-round interactive proofs against nonlocal strategies.
+2008. \arxivref{0810.0693}.
+
+\bibitem{pir}
+B.~Chor, O.~Goldreich, E.~Kushilevitz and M.~Sudan.
+Private information retrieval.
+Journal of the ACM, 45(6), 965--982, 1998.
+\doi{10.1145/293347.293350}.
+
+\bibitem{kw}
+M.~Karchmer and A.~Wigderson.
+Monotone circuits for connectivity require super-logarithmic depth.
+SIAM Journal on Discrete Mathematics, 3(2), 255--265, 1990.
+\doi{10.1137/0403021}.
+
+\bibitem{issa}
+I.~Issa, A.~B.~Wagner and S.~Kamath.
+An operational approach to information leakage.
+IEEE Transactions on Information Theory, 66(3), 1625--1657, 2020.
+\doi{10.1109/TIT.2019.2962804}.
+
+\bibitem{holland}
+R.~Holland, L.~Zhu and J.~Xue.
+When honesty is not enough in AI debate. 2026. \arxivref{2609.29189}.
+
+\bibitem{freund}
+Y.~Freund and R.~E.~Schapire.
+Adaptive game playing using multiplicative weights.
+Games and Economic Behavior, 29, 79--103, 1999.
+\doi{10.1006/game.1999.0738}.
+
+\bibitem{refereed}
+R.~Canetti, B.~Riva and G.~N.~Rothblum.
+Refereed delegation of computation.
+Information and Computation, 226, 16--36, 2013.
+\doi{10.1016/j.ic.2013.03.003}.
+
+\bibitem{kol}
+G.~Kol and R.~Raz.
+Competing-provers protocols for circuit evaluation.
+Theory of Computing, 10(5), 107--131, 2014.
+\doi{10.4086/toc.2014.v010a005}.
+
+\bibitem{mix-teams}
+G.~Gutoski.
+Interactive proofs with competing teams of no-signaling provers.
+Chicago Journal of Theoretical Computer Science, article 7, 2013.
+\doi{10.4086/cjtcs.2013.007}.
+
+\bibitem{khan}
+A.~Khan, J.~Hughes, D.~Valentine, L.~Ruis, K.~Sachan, A.~Radhakrishnan,
+E.~Grefenstette, S.~R.~Bowman, T.~Rockt\"aschel and E.~Perez.
+Debating with more persuasive LLMs leads to more truthful answers.
+2024. \arxivref{2402.06782}.
+
+\bibitem{lang}
+L.~Lang, D.~Foote, S.~Russell, A.~Dragan, E.~Jenner and S.~Emmons.
+When your AIs deceive you: Challenges of partial observability in
+reinforcement learning from human feedback. 2024. \arxivref{2402.17747}.
+
+\bibitem{estimator}
+J.~Brown-Cohen, G.~Irving, G.~Piliouras, L.~Chen, J.~Li and Z.~Xun.
+Avoiding obfuscation with prover-estimator debate.
+2025. \arxivref{2506.13609}.
+
+\bibitem{sensitive}
+J.~Li, Z.~Xun, L.~Chen and J.~Brown-Cohen.
+How to have a sensitive debate: An instance-optimal protocol for AI debate.
+2026. \arxivref{2610.02557}.
+
+\bibitem{chen}
+L.~Chen, Y.~T.~Kalai and Z.~Xi.
+How to avoid debate: Scalable AI safety via doubly-efficient interactive proofs.
+ICML, PMLR 306, 14831--14858, 2026.
+\href{https://proceedings.mlr.press/v306/chen26bc.html}{Proceedings}.
+
+\bibitem{rewind}
+Z.~Guan, Y.~T.~Kalai, R.~Rothblum and Z.~Xi.
+Efficient scalable oversight via rewinding. 2026. \arxivref{2610.40535}.
+
+\bibitem{mix-space}
+P.~Alikhani, N.~Brunner, C.~Cr\'epeau, S.~Designolle,
+R.~Houlmann, W.~Shi, N.~Yang and H.~Zbinden.
+Experimental relativistic zero-knowledge proofs.
+Nature, 599, 47--50, 2021.
+\doi{10.1038/s41586-021-03998-y}.
+
+\bibitem{rossman}
+B.~Rossman.
+The average sensitivity of bounded-depth formulas.
+Computational Complexity, 27(2), 209--223, 2018.
+\doi{10.1007/s00037-017-0156-0}. Preprint \arxivref{1508.07677}.
+\end{thebibliography}
+
+\bookmark[level=1,dest=\getrefbykeydefault{model}{anchor}{Doc-Start}]{Index of terms}
+\bookmark[level=2,dest=term.account]{Account}
+\bookmark[level=2,dest=term.bad]{Bad trial}
+\bookmark[level=2,dest=term.balanced]{Balanced audit distribution}
+\bookmark[level=2,dest=term.basic]{Basic model}
+\bookmark[level=2,dest=term.batch]{Batch}
+\bookmark[level=2,dest=term.width]{Bottom width}
+\bookmark[level=2,dest=term.canonical]{Canonical proof}
+\bookmark[level=2,dest=term.past]{Causal past}
+\bookmark[level=2,dest=term.centred]{Centred restriction}
+\bookmark[level=2,dest=term.challenger]{Challenger}
+\bookmark[level=2,dest=term.checkpoint]{Checkpoint}
+\bookmark[level=2,dest=term.coarse]{Coarse string}
+\bookmark[level=2,dest=term.cost]{Communication cost}
+\bookmark[level=2,dest=term.comparison]{Comparison}
+\bookmark[level=2,dest=term.comptrial]{Comparison trial}
+\bookmark[level=2,dest=term.data]{Data copy}
+\bookmark[level=2,dest=term.dataprobe]{Data probe}
+\bookmark[level=2,dest=term.depth]{Depth}
+\bookmark[level=2,dest=term.directional]{Directional guarantee}
+\bookmark[level=2,dest=term.disclosure]{Disclosure rule}
+\bookmark[level=2,dest=term.eligible]{Eligible level}
+\bookmark[level=2,dest=term.regret]{External regret}
+\bookmark[level=2,dest=term.fine]{Fine block}
+\bookmark[level=2,dest=term.fingerprint]{Fingerprint}
+\bookmark[level=2,dest=term.full]{Full disclosure of the past}
+\bookmark[level=2,dest=term.value]{Game value}
+\bookmark[level=2,dest=term.good]{Good trial}
+\bookmark[level=2,dest=term.header]{Header}
+\bookmark[level=2,dest=term.height]{Height}
+\bookmark[level=2,dest=term.honest]{Honest policy}
+\bookmark[level=2,dest=term.independent]{Independent sampling}
+\bookmark[level=2,dest=term.isolate]{Isolation}
+\bookmark[level=2,dest=term.label]{Label}
+\bookmark[level=2,dest=term.layer]{Layer}
+\bookmark[level=2,dest=term.gap]{Layer gap}
+\bookmark[level=2,dest=term.local]{Local query}
+\bookmark[level=2,dest=term.mask]{Mask}
+\bookmark[level=2,dest=term.leakage]{Maximal leakage}
+\bookmark[level=2,dest=term.menus]{Menus}
+\bookmark[level=2,dest=term.middle]{Middle layers}
+\bookmark[level=2,dest=term.mixed]{Mixed policy}
+\bookmark[level=2,dest=term.opening]{Opening}
+\bookmark[level=2,dest=term.openlaw]{Opening law}
+\bookmark[level=2,dest=term.ordinal]{Ordinal sum of antichains}
+\bookmark[level=2,dest=term.orient]{Orienting a disagreement}
+\bookmark[level=2,dest=term.overdraft]{Overdraft}
+\bookmark[level=2,dest=term.owner]{Owner}
+\bookmark[level=2,dest=term.paired]{Paired sampling}
+\bookmark[level=2,dest=term.plan]{Plan}
+\bookmark[level=2,dest=term.policies]{Policy set}
+\bookmark[level=2,dest=term.balance]{Prefix balance}
+\bookmark[level=2,dest=term.probe]{Probe}
+\bookmark[level=2,dest=term.promise]{Promise}
+\bookmark[level=2,dest=term.proofcopy]{Proof copy}
+\bookmark[level=2,dest=term.pcpp]{Proof of proximity}
+\bookmark[level=2,dest=term.history]{Public history}
+\bookmark[level=2,dest=term.lottery]{Public lottery}
+\bookmark[level=2,dest=term.public]{Public simultaneous debate}
+\bookmark[level=2,dest=term.oneway]{Public-coin one-way protocol}
+\bookmark[level=2,dest=term.pure]{Pure policy}
+\bookmark[level=2,dest=term.query]{Query}
+\bookmark[level=2,dest=term.rank]{Rank}
+\bookmark[level=2,dest=term.raw]{Raw reply}
+\bookmark[level=2,dest=term.distance]{Relative Hamming distance}
+\bookmark[level=2,dest=term.relevant]{Relevant coordinate}
+\bookmark[level=2,dest=term.reply]{Reply function}
+\bookmark[level=2,dest=term.alphabet]{Report alphabet}
+\bookmark[level=2,dest=term.events]{Report event}
+\bookmark[level=2,dest=term.respondent]{Responding advocate}
+\bookmark[level=2,dest=term.round]{Round order}
+\bookmark[level=2,dest=term.routing]{Routing check}
+\bookmark[level=2,dest=term.seed]{Seed}
+\bookmark[level=2,dest=term.selector]{Selector}
+\bookmark[level=2,dest=term.separate]{Separate exchanges}
+\bookmark[level=2,dest=term.shift]{Shift}
+\bookmark[level=2,dest=term.sketch]{Sketch}
+\bookmark[level=2,dest=term.source]{Source}
+\bookmark[level=2,dest=term.stage]{Stage}
+\bookmark[level=2,dest=term.strict]{Strict past}
+\bookmark[level=2,dest=term.judge]{Terminal judge}
+\bookmark[level=2,dest=term.tape]{Test tape}
+\bookmark[level=2,dest=term.tasks]{Three tasks}
+\bookmark[level=2,dest=term.margin]{Threshold gap}
+\bookmark[level=2,dest=term.transcript]{Transcript}
+\bookmark[level=2,dest=term.trial]{Trial}
+\bookmark[level=2,dest=term.audit]{Trial audit}
+\bookmark[level=2,dest=term.debate]{Truly concurrent debate}
+\bookmark[level=2,dest=term.read]{Trusted read}
+\bookmark[level=2,dest=term.ur]{Universal relation}
+\bookmark[level=2,dest=term.uppercert]{Upper certificate}
+\bookmark[level=2,dest=term.valid]{Valid table}
+\bookmark[level=2,dest=term.vector]{Vector respondent}
+\end{document}

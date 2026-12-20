@@ -1,7 +1,8 @@
 # Roadmap
 
-This project formalises *Truly Concurrent Debate and the Communication Cost of
-Scalable Oversight* (Conor Sheridan, December 18, 2026) in Lean 4 with Mathlib.
+This project formalises [*Truly Concurrent Debate and the Communication Cost of
+Scalable Oversight*](paper/TrulyConcurrentDebate.pdf) (Conor Sheridan, December 18, 2026) in Lean 4
+with Mathlib.
 The aim is to stay as close to the paper as possible. Theorem numbers below are
 the paper's.
 
@@ -813,7 +814,7 @@ amplification*, ECCC TR05-046), in these steps:
 | P1 | Fourier analysis on `GF(2)^ι`, the linearity test of Blum, Luby and Rubinfeld, self-correction | Done: `Linearity.lean` |
 | P2 | An assignment tester for any predicate on `s` bits: a long-code table checked by linearity, multiplicativity, the predicate and the input | Done: `LongCode.lean` |
 | P3 | Regular graphs as rotation maps, the second eigenvalue as an operator norm, Dinur's Proposition 2.4 | Done: `RotationGraph.lean` |
-| P4 | The Margulis–Gabber–Galil expanders on `Z_m × Z_m` with `λ ≤ 5√2` | Done: `Margulis.lean`, `Folding.lean` |
+| P4 | The Margulis–Gabber–Galil expanders on `Z_m × Z_m` with `λ ≤ 7.3`, the bound that Hoory, Linial and Wigderson prove in full (Gabber and Galil have `5√2`) | Done: `Margulis.lean`, `Folding.lean` |
 | P5 | Constraint graphs with input copies, preprocessing (Dinur's Lemmas 3.2 and 3.3) | Done: `ConstraintGraph.lean`, `Cloning.lean`, `DegreeReduction.lean`, `Expanderize.lean` |
 | P6 | Powering and the amplification lemma (Dinur's Lemma 3.4 and §5) | Done: `Walks.lean`, `CentralBinomial.lean`, `Powering.lean` |
 | P7 | Composition with the assignment tester (Dinur's Lemma 3.5) | Done: `Composition.lean`; the whole round (Theorem 4.1) in `Round.lean` |
