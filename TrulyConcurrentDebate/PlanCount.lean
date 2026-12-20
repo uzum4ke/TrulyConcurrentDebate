@@ -123,7 +123,7 @@ theorem TwoStage.card_query_le {N : ℕ} {g : Word N → Bool} (P : TwoStage N g
 
 /-- "For our local protocols `log|P_i| = ∑_{o(e)=i} |X_e| log|M_e|` is polynomial in `N + S` at
 fixed error." This is the case of Theorem 6.4. The exponent depends on `ε` alone. -/
-theorem two_stages_plans (hPCPP : StrongCanonicalPCPP) {ε : ℝ} (h₀ : 0 < ε) (h₁ : ε < 1 / 2) :
+theorem two_stages_plans {ε : ℝ} (h₀ : 0 < ε) (h₁ : ε < 1 / 2) :
     ∃ M K c : ℕ, 1 ≤ M ∧ ∀ {N : ℕ}, 1 ≤ N → ∀ (f : Problem N) (C : Circuit N), C.Decides f →
       ∃ (R : twoStageOrder M → Type) (_ : ∀ e, Finite (R e)) (_ : ∀ e, Nonempty (R e))
         (J : Judge (Debate.fullDisclosure (twoStageOrder M) R).Transcript N),
@@ -132,7 +132,7 @@ theorem two_stages_plans (hPCPP : StrongCanonicalPCPP) {ε : ℝ} (h₀ : 0 < ε
             K * (Nat.clog 2 (N + 1) ^ 2 + Nat.clog 2 (C.size + 2)) ∧
           ∀ i, log (Nat.card ((Debate.fullDisclosure (twoStageOrder M) R).Plan i)) ≤
             ((N + C.size + 2) ^ c : ℕ) := by
-  obtain ⟨M, q, K, hM, hq, h⟩ := exists_twoStage hPCPP h₀ h₁
+  obtain ⟨M, q, K, hM, hq, h⟩ := exists_twoStage h₀ h₁
   refine ⟨M, K, 2 * (Nat.card (twoStageOrder M) + 2 * (2 * K + 1) + 2), NeZero.one_le,
     fun {N} hN f C hC => ?_⟩
   have : NeZero N := ⟨by omega⟩
@@ -163,13 +163,13 @@ theorem two_stages_plans (hPCPP : StrongCanonicalPCPP) {ε : ℝ} (h₀ : 0 < ε
 
 /-- The same for Theorem 7.2. Here the whole transcript has logarithmic length, so every query has
 polynomially many values. -/
-theorem three_stages_plans (hPCPP : StrongCanonicalPCPP) {ε : ℝ} (h₀ : 0 < ε) (h₁ : ε < 1 / 2) :
+theorem three_stages_plans {ε : ℝ} (h₀ : 0 < ε) (h₁ : ε < 1 / 2) :
     ∃ (M c : ℕ) (K : ℝ), 1 ≤ M ∧ ∀ {N : ℕ}, 1 ≤ N → ∀ (f : Problem N) (C : Circuit N),
       C.Decides f → ∃ (D : Debate (threeStageOrder M)) (J : Judge D.Transcript N),
         (D.protocol J.toRandom).Correct f ε ∧
           (D.fixedFields.cost : ℝ) ≤ K * logb 2 (N + C.size + 2) ∧
           ∀ i, log (Nat.card (D.Plan i)) ≤ ((N + C.size + 2) ^ c : ℕ) := by
-  obtain ⟨M, K, hM, h⟩ := three_stages hPCPP h₀ h₁
+  obtain ⟨M, K, hM, h⟩ := three_stages h₀ h₁
   obtain ⟨k, hk⟩ := exists_nat_ge K
   refine ⟨M, 2 * (Nat.card (threeStageOrder M) + 2 * (k + 1) + 2), K, hM,
     fun {N} hN f C hC => ?_⟩

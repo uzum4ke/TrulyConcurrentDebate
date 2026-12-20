@@ -107,10 +107,10 @@ theorem matchedOrder_round {M : ℕ} (d e : matchedOrder M)
 
 /-- **Theorem 8.2**, the local rule. "Proposition 2.5 preserves the distribution of the entire
 transcript, so the two-stage bound still holds." -/
-theorem localRule_cost_le (hPCPP : StrongCanonicalPCPP) {ε : ℝ} (h₀ : 0 < ε) (h₁ : ε < 1 / 2) :
+theorem localRule_cost_le {ε : ℝ} (h₀ : 0 < ε) (h₁ : ε < 1 / 2) :
     ∃ (M : ℕ) (K : ℝ), 1 ≤ M ∧ ∀ N : ℕ, 1 ≤ N → ∀ T : Task,
       (localRule M).cost ε (T.problem N) ≤ (⌊K * logb 2 (N + 1) ^ 2⌋₊ : ℕ) := by
-  obtain ⟨M, K, hM, h⟩ := Task.two_stages hPCPP h₀ h₁
+  obtain ⟨M, K, hM, h⟩ := Task.two_stages h₀ h₁
   refine ⟨M, K, hM, fun N hN T => ?_⟩
   obtain ⟨R, hR, hR', J, hJ, hcost⟩ := h hN T
   have hJ' : ((@Disclosure.debate (matchedOrder M) (localRule M) R hR hR').protocol
@@ -124,13 +124,13 @@ single finite, owner-labelled order of height two, independent of `N`, with two 
 `q^Loc` and `q^Pub`. For parity and for every fixed interior cutoff, the optimal costs on this order
 satisfy `B^Loc_ε(N) = O_ε(log²(N+1))`, `B^Pub_ε(N) = Ω(N^{1/5})`." The same order serves all tasks.
 "The bounded-error separation transfers to audits by Theorem 2.6", so audits are included. -/
-theorem changing_disclosure (hs : SwitchingLemma 16) (hPCPP : StrongCanonicalPCPP) {ε : ℝ}
+theorem changing_disclosure (hs : SwitchingLemma 16) {ε : ℝ}
     (h₀ : 0 < ε) (h₁ : ε < 1 / 2) : ∃ M : ℕ, 1 ≤ M ∧ (matchedOrder M).height = 2 ∧
       (∃ K : ℝ, ∀ N : ℕ, 1 ≤ N → ∀ T : Task,
         (localRule M).cost ε (T.problem N) ≤ (⌊K * logb 2 (N + 1) ^ 2⌋₊ : ℕ)) ∧
       ∀ T : Task, T.Interior → ∃ c : ℝ, 0 < c ∧ ∃ N₀ : ℕ, ∀ N ≥ N₀,
         ((⌈c * (N : ℝ) ^ (1 / 5 : ℝ)⌉₊ : ℕ) : ℕ∞) ≤ (publicRule M).cost ε (T.problem N) := by
-  obtain ⟨M, K, hM, h⟩ := localRule_cost_le hPCPP h₀ h₁
+  obtain ⟨M, K, hM, h⟩ := localRule_cost_le h₀ h₁
   refine ⟨M, hM, height_matchedOrder hM, ⟨K, h⟩, fun T hT => ?_⟩
   have := T.rpow_le_optimal_full hs hT (O := matchedOrder M) matchedOrder_round
     (by rw [height_matchedOrder hM]; norm_num) h₀.le h₁
@@ -139,14 +139,14 @@ theorem changing_disclosure (hs : SwitchingLemma 16) (hPCPP : StrongCanonicalPCP
 
 /-- "On the order of Construction 7.1 the same comparison gives `Θ_ε(log N)` with its prescribed
 queries versus `Ω(N^{1/9})` under disclosure of all earlier stages". -/
-theorem changing_disclosure_three_stages (hs : SwitchingLemma 16) (hPCPP : StrongCanonicalPCPP)
+theorem changing_disclosure_three_stages (hs : SwitchingLemma 16)
     {ε : ℝ} (h₀ : 0 < ε) (h₁ : ε < 1 / 2) :
     ∃ M : ℕ, 1 ≤ M ∧ (threeStageOrder M).height = 3 ∧ ∀ T : Task, T.Interior →
       ((fun N : ℕ => ((orderCost (threeStageOrder M) ε (T.problem N)).toNat : ℝ)) =Θ[atTop]
         fun N : ℕ => logb 2 ((N : ℝ) + 1)) ∧
       ∃ c : ℝ, 0 < c ∧ ∃ N₀ : ℕ, ∀ N ≥ N₀, ((⌈c * (N : ℝ) ^ (1 / 9 : ℝ)⌉₊ : ℕ) : ℕ∞) ≤
         (Disclosure.full (threeStageOrder M)).cost ε (T.problem N) := by
-  obtain ⟨M, hM, hheight, h⟩ := Task.three_stage_optimum hPCPP h₀ h₁
+  obtain ⟨M, hM, hheight, h⟩ := Task.three_stage_optimum h₀ h₁
   refine ⟨M, hM, hheight, fun T hT => ⟨(h T hT).2, ?_⟩⟩
   have := T.rpow_le_optimal_full hs hT (O := threeStageOrder M)
     (fun d e hde => by rwa [rank_threeStageOrder, rank_threeStageOrder] at hde)

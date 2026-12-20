@@ -209,24 +209,24 @@ theorem satisfies_iff {N : ℕ} (K : Circuit N) (W : Word N) :
 
 /-- **Proposition 5.3**, for all circuits at once. "Apply Paradise … to the NP relation `K(W)=1`
 with explicit input `K`." The fields of `UniformTest` contain the clauses on polynomial time. -/
-theorem exists_circuitTest (hPCPP : StrongCanonicalPCPP) {δ : ℝ} (hδ : 0 < δ) (hδ' : δ < 1 / 4) :
+theorem exists_circuitTest {δ : ℝ} (hδ : 0 < δ) (hδ' : δ < 1 / 4) :
     ∃ q, 1 ≤ q ∧
       Nonempty (UniformTest (Σ N, Circuit N) (fun K => K.2.listing.1) Satisfies δ q) := by
-  refine exists_uniformTest hPCPP ?_ ?_ (fun K W h => ?_) hδ hδ'
+  refine exists_uniformTest ?_ ?_ (fun K W h => ?_) hδ hδ'
   · unfold Satisfies
     exact Feasible.polyTime (by fun_prop)
   · exact Feasible.polyTime (f := fun K : Σ N, Circuit N => K.2.listing.1) (by fun_prop)
   · rw [Satisfies, Bool.and_eq_true, decide_eq_true_eq] at h
     exact h.1
 
-/-- **Proposition 5.3** (circuit proximity test), from the cited theorem. The description length of
+/-- **Proposition 5.3** (circuit proximity test). The description length of
 `K` is measured by its input terminals and nodes. "The test uses `q = O_δ(1)` nonadaptive probes",
 on a tape of `O_δ(log(M+2))` bits. -/
-theorem exists_proximityTest (hPCPP : StrongCanonicalPCPP) {δ : ℝ} (hδ : 0 < δ) (hδ' : δ < 1 / 4) :
+theorem exists_proximityTest {δ : ℝ} (hδ : 0 < δ) (hδ' : δ < 1 / 4) :
     ∃ q c : ℕ, 1 ≤ q ∧ ∀ (n : ℕ) (K : Circuit n),
       ∃ Q : ProximityTest (Fin n) (fun W => K.eval W = true) δ q,
         Q.tape ≤ c * Nat.clog 2 (n + K.size + 2) ∧ Q.last + 1 ≤ (n + K.size + 2) ^ c := by
-  obtain ⟨q, hq, ⟨U⟩⟩ := exists_circuitTest hPCPP hδ hδ'
+  obtain ⟨q, hq, ⟨U⟩⟩ := exists_circuitTest hδ hδ'
   refine ⟨q, U.width * 9, hq, fun n K => ?_⟩
   have hsize : size (⟨n, K⟩ : Σ N, Circuit N) + 2 ≤ (n + K.size + 2) ^ 9 := by
     have h₁ := size_circuit_le K

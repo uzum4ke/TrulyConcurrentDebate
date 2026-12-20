@@ -727,7 +727,7 @@ end ThreeStage
 
 /-- **Theorem 7.2** with its parameters chosen. "The allocation in Theorem 6.4" gives a total error
 of at most `(1/2 + 1/(2e))ε`. -/
-theorem exists_threeStage (hPCPP : StrongCanonicalPCPP) {ε : ℝ} (h₀ : 0 < ε) (h₁ : ε < 1 / 2) :
+theorem exists_threeStage {ε : ℝ} (h₀ : 0 < ε) (h₁ : ε < 1 / 2) :
     ∃ M q K : ℕ, ∃ (_ : NeZero M) (_ : NeZero q), ∀ {N : ℕ} [NeZero N] (C : Circuit N),
       ∃ (P : ThreeStage N C.eval) (hq : P.q = q),
         have : NeZero P.q := hq ▸ inferInstance
@@ -737,7 +737,7 @@ theorem exists_threeStage (hPCPP : StrongCanonicalPCPP) {ε : ℝ} (h₀ : 0 < �
   obtain ⟨A, hA⟩ := exists_simple_sketch (η := ε / 4) (by linarith) (by linarith)
   have hδ₀ : 0 < ε / 32 := by linarith
   have hδ₁ : ε / 32 < 1 / 4 := by linarith
-  obtain ⟨q, K, hq, htest⟩ := exists_tableTest hPCPP (3 * A + 17) hδ₀ hδ₁
+  obtain ⟨q, K, hq, htest⟩ := exists_tableTest (3 * A + 17) hδ₀ hδ₁
   obtain ⟨M, hM, herr⟩ := exists_trials h₀ hq
   have hM' : NeZero M := ⟨by omega⟩
   have hq' : NeZero q := ⟨by omega⟩
@@ -763,12 +763,12 @@ theorem exists_threeStage (hPCPP : StrongCanonicalPCPP) {ε : ℝ} (h₀ : 0 < �
 circuit of size `S` on `N` bits, Construction 7.1 attains (2.2) with at most one trusted read and
 `B = O_ε(log(N+S+2))`." The debate lives on `threeStageOrder M`, and its queries are the prescribed
 functions of the past. -/
-theorem three_stages (hPCPP : StrongCanonicalPCPP) {ε : ℝ} (h₀ : 0 < ε) (h₁ : ε < 1 / 2) :
+theorem three_stages {ε : ℝ} (h₀ : 0 < ε) (h₁ : ε < 1 / 2) :
     ∃ (M : ℕ) (K : ℝ), 1 ≤ M ∧ ∀ {N : ℕ}, 1 ≤ N → ∀ (f : Problem N) (C : Circuit N), C.Decides f →
       ∃ (D : Debate (threeStageOrder M)) (J : Judge D.Transcript N),
         (D.protocol J.toRandom).Correct f ε ∧
           (D.fixedFields.cost : ℝ) ≤ K * logb 2 (N + C.size + 2) := by
-  obtain ⟨M, q, K, hM, hq, h⟩ := exists_threeStage hPCPP h₀ h₁
+  obtain ⟨M, q, K, hM, hq, h⟩ := exists_threeStage h₀ h₁
   refine ⟨M, K * 4, NeZero.one_le, fun {N} hN f C hC => ?_⟩
   have : NeZero N := ⟨by omega⟩
   obtain ⟨P, rfl, hP, hcost⟩ := h C

@@ -296,11 +296,11 @@ theorem logb_le_freeCost {a b : ℕ} (hab : a < b) (hb : b ≤ N) {ε : ℝ} (h�
 
 /-- **Corollary D.2**, the upper bound, with an explicit debate. "Three stages suffice for the upper
 bound." -/
-theorem stagedCost_three_le (hPCPP : StrongCanonicalPCPP) {ε : ℝ} (h₀ : 0 < ε) (h₁ : ε < 1 / 2) :
+theorem stagedCost_three_le {ε : ℝ} (h₀ : 0 < ε) (h₁ : ε < 1 / 2) :
     ∃ K : ℝ, 0 ≤ K ∧ ∀ N a b : ℕ, a < b → b ≤ N → ∃ B : ℕ,
       stagedCost 3 ε (gapThreshold N a b) ≤ B ∧
         (B : ℝ) ≤ K * logb 2 (Sampling.size N a b (ε / 2) + 1) := by
-  obtain ⟨M, K, hM, h⟩ := three_stages hPCPP (half_pos h₀) (by linarith : ε / 2 < 1 / 2)
+  obtain ⟨M, K, hM, h⟩ := three_stages (half_pos h₀) (by linarith : ε / 2 < 1 / 2)
   refine ⟨|K| * 32, by positivity, fun N a b hab hb => ?_⟩
   have : NeZero N := ⟨by omega⟩
   have hk := Sampling.size_pos (N := N) NeZero.one_le hab (half_pos h₀) (by linarith)
@@ -371,14 +371,14 @@ communication for `F_{a,b}` over all orders and local queries with an initial pu
 most one trusted read. For `0 < ε < 1/2`, `B* + 1 = Θ_ε(log(1+N/g))`. Three stages suffice for the
 upper bound." The constants depend on `ε` alone, so the bounds are uniform in `N`, `a` and `b`. The
 lower bound allows a random judge. -/
-theorem optimal_with_public_sample (hPCPP : StrongCanonicalPCPP) {ε : ℝ} (h₀ : 0 < ε)
+theorem optimal_with_public_sample {ε : ℝ} (h₀ : 0 < ε)
     (h₁ : ε < 1 / 2) : ∃ c K : ℝ, 0 < c ∧ ∀ N a b : ℕ, a < b → b ≤ N →
       stagedCost 3 ε (gapThreshold N a b) ≠ ⊤ ∧
       c * logb 2 (1 + N / (b - a : ℕ)) ≤ (freeCost ε (gapThreshold N a b)).toNat + 1 ∧
       (freeCost ε (gapThreshold N a b)).toNat ≤ (stagedCost 3 ε (gapThreshold N a b)).toNat ∧
       ((stagedCost 3 ε (gapThreshold N a b)).toNat : ℝ) + 1 ≤
         K * logb 2 (1 + N / (b - a : ℕ)) := by
-  obtain ⟨K, hK, h⟩ := stagedCost_three_le hPCPP h₀ h₁
+  obtain ⟨K, hK, h⟩ := stagedCost_three_le h₀ h₁
   obtain ⟨K', hK', h'⟩ := logb_size_sample_le (half_pos h₀) (by linarith)
   refine ⟨1 - 2 * ε, K * K' + 1, by linarith, fun N a b hab hb => ?_⟩
   obtain ⟨B, hB, hBK⟩ := h N a b hab hb

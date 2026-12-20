@@ -20,8 +20,8 @@ zero error. Their formal statements took `SwitchingLemma 16`, `UniversalRelation
 `FormulaSensitivityBound` as an explicit hypothesis. All three are now proved (`switching_lemma` in
 `SwitchingProof`, `universal_relation_bound` in `URProof` and `Rossman.formula_sensitivity_bound`
 in `RossmanBound`), and this file states each of these results without them, under the same name in
-the namespace `Unconditional`. The PCPP remains an explicit hypothesis where the original
-statements have it.
+the namespace `Unconditional`. The proof of proximity that Proposition 5.3 takes from Paradise is
+proved in `UniformPCPP` and is not a hypothesis of any of them.
 -/
 
 @[expose] public section
@@ -135,29 +135,29 @@ theorem Task.rpow_le_optimal_full {T : Task} (hT : T.Interior)
   TrulyConcurrentDebate.Task.rpow_le_optimal_full switching_lemma hT hround hO h₀ hε
 
 /-- **Theorem 8.2** (changing disclosure alone) at bounded error, with the switching lemma proved.
-The PCPP remains a cited hypothesis. -/
-theorem changing_disclosure (hPCPP : StrongCanonicalPCPP) {ε : ℝ}
+-/
+theorem changing_disclosure {ε : ℝ}
     (h₀ : 0 < ε) (h₁ : ε < 1 / 2) : ∃ M : ℕ, 1 ≤ M ∧ (matchedOrder M).height = 2 ∧
       (∃ K : ℝ, ∀ N : ℕ, 1 ≤ N → ∀ T : Task,
         (localRule M).cost ε (T.problem N) ≤ (⌊K * logb 2 (N + 1) ^ 2⌋₊ : ℕ)) ∧
       ∀ T : Task, T.Interior → ∃ c : ℝ, 0 < c ∧ ∃ N₀ : ℕ, ∀ N ≥ N₀,
         ((⌈c * (N : ℝ) ^ (1 / 5 : ℝ)⌉₊ : ℕ) : ℕ∞) ≤ (publicRule M).cost ε (T.problem N) :=
-  TrulyConcurrentDebate.changing_disclosure switching_lemma hPCPP h₀ h₁
+  TrulyConcurrentDebate.changing_disclosure switching_lemma h₀ h₁
 
 /-- The comparison of Theorem 8.2 on the order of Construction 7.1, with the switching lemma
-proved. The PCPP remains a cited hypothesis. -/
-theorem changing_disclosure_three_stages (hPCPP : StrongCanonicalPCPP)
+proved. -/
+theorem changing_disclosure_three_stages
     {ε : ℝ} (h₀ : 0 < ε) (h₁ : ε < 1 / 2) :
     ∃ M : ℕ, 1 ≤ M ∧ (threeStageOrder M).height = 3 ∧ ∀ T : Task, T.Interior →
       ((fun N : ℕ => ((orderCost (threeStageOrder M) ε (T.problem N)).toNat : ℝ)) =Θ[atTop]
         fun N : ℕ => logb 2 ((N : ℝ) + 1)) ∧
       ∃ c : ℝ, 0 < c ∧ ∃ N₀ : ℕ, ∀ N ≥ N₀, ((⌈c * (N : ℝ) ^ (1 / 9 : ℝ)⌉₊ : ℕ) : ℕ∞) ≤
         (Disclosure.full (threeStageOrder M)).cost ε (T.problem N) :=
-  TrulyConcurrentDebate.changing_disclosure_three_stages switching_lemma hPCPP h₀ h₁
+  TrulyConcurrentDebate.changing_disclosure_three_stages switching_lemma h₀ h₁
 
 /-- **Theorem 8.2** (changing disclosure alone) in full, with the switching lemma and Rossman's
-bound proved. The PCPP remains a cited hypothesis. -/
-theorem changing_disclosure_alone (hPCPP : StrongCanonicalPCPP) {ε : ℝ} (h₀ : 0 < ε)
+bound proved. -/
+theorem changing_disclosure_alone {ε : ℝ} (h₀ : 0 < ε)
     (h₁ : ε < 1 / 2) :
     ∃ M : ℕ, (matchedOrder M).height = 2 ∧
       (∃ K : ℝ, ∀ N : ℕ, 1 ≤ N → ∀ T : Task,
@@ -168,7 +168,7 @@ theorem changing_disclosure_alone (hPCPP : StrongCanonicalPCPP) {ε : ℝ} (h₀
         ∀ v ∈ ({localRule M, publicRule M} : Set (Disclosure _)),
           ((⌈c * √N⌉₊ : ℕ) : ℕ∞) ≤ v.cost 0 (Task.parity.problem N) ∧
             v.cost 0 (Task.parity.problem N) ≤ (⌊8 * √N⌋₊ : ℕ) :=
-  TrulyConcurrentDebate.changing_disclosure_alone switching_lemma hPCPP
+  TrulyConcurrentDebate.changing_disclosure_alone switching_lemma
     Rossman.formula_sensitivity_bound h₀ h₁
 
 /-- **Theorem 9.2**, public debates on balanced audits, with the switching lemma proved. -/
@@ -299,15 +299,14 @@ theorem Task.one_batch_lower {T : Task} (hT : T.Interior) {ε : ℝ} (hε : ε <
       P.protocol.Directional (T.problem N) ε → c * logb 2 N ^ 2 ≤ E.cost + 1 :=
   TrulyConcurrentDebate.Task.one_batch_lower universal_relation_bound hT hε
 
-/-- **Theorem 8.8** (one and two batches), with the bound for the universal relation proved. The
-PCPP remains a hypothesis of the upper bounds. -/
-theorem Task.batch_optimum (hPCPP : StrongCanonicalPCPP) {ε : ℝ} (h₀ : 0 < ε) (h₁ : ε < 1 / 2)
+/-- **Theorem 8.8** (one and two batches), with the bound for the universal relation proved. -/
+theorem Task.batch_optimum {ε : ℝ} (h₀ : 0 < ε) (h₁ : ε < 1 / 2)
     {T : Task} (hT : T.Interior) :
     ((fun N : ℕ => ((batchCost 1 ε (T.problem N)).toNat : ℝ)) =Θ[atTop]
       fun N : ℕ => logb 2 ((N : ℝ) + 1) ^ 2) ∧
     ((fun N : ℕ => ((batchCost 2 ε (T.problem N)).toNat : ℝ)) =Θ[atTop]
       fun N : ℕ => logb 2 ((N : ℝ) + 1)) :=
-  TrulyConcurrentDebate.Task.batch_optimum universal_relation_bound hPCPP h₀ h₁ hT
+  TrulyConcurrentDebate.Task.batch_optimum universal_relation_bound h₀ h₁ hT
 
 /-! ### Rossman's bound, proved -/
 

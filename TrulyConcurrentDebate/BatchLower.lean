@@ -412,15 +412,15 @@ for two. The upper bounds apply to polynomial-size circuit families."
 
 The optimum is `batchCost`. The upper bounds for circuits are `one_batch` and `two_batches`. The
 lower bound for one batch uses the universal-relation bound `hUR` through Lemma 8.5, and the upper
-bounds use the PCPP hypothesis `hPCPP`. -/
-theorem Task.batch_optimum (hUR : UniversalRelationBound) (hPCPP : StrongCanonicalPCPP)
+bounds use the proof of proximity of Proposition 5.3. -/
+theorem Task.batch_optimum (hUR : UniversalRelationBound)
     {ε : ℝ} (h₀ : 0 < ε) (h₁ : ε < 1 / 2) {T : Task} (hT : T.Interior) :
     ((fun N : ℕ => ((batchCost 1 ε (T.problem N)).toNat : ℝ)) =Θ[atTop]
       fun N : ℕ => logb 2 ((N : ℝ) + 1) ^ 2) ∧
     ((fun N : ℕ => ((batchCost 2 ε (T.problem N)).toNat : ℝ)) =Θ[atTop]
       fun N : ℕ => logb 2 ((N : ℝ) + 1)) := by
-  obtain ⟨_, K₁, h1⟩ := one_batch hPCPP h₀ h₁
-  obtain ⟨_, K₂, h2⟩ := two_batches hPCPP h₀ h₁
+  obtain ⟨_, K₁, h1⟩ := one_batch h₀ h₁
+  obtain ⟨_, K₂, h2⟩ := two_batches h₀ h₁
   -- The circuits of the tasks have size polynomial in `N`.
   have hsize (N : ℕ) (hN : 1 ≤ N) : ∃ C : Circuit N, C.Decides (T.problem N) ∧
       logb 2 ((N : ℝ) + C.size + 2) ≤ 32 * logb 2 (N + 1) := by

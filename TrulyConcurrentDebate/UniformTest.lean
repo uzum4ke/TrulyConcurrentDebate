@@ -1,6 +1,6 @@
 module
 
-public import TrulyConcurrentDebate.CitedPCPP
+public import TrulyConcurrentDebate.UniformPCPP
 public import TrulyConcurrentDebate.Proximity
 
 /-!
@@ -252,15 +252,15 @@ theorem getD_append_singleton {l : List Bool} {b : Bool} {i : ℕ} (h : i < l.le
 
 end Existence
 
-/-- **Proposition 5.3** with its clauses on polynomial time, from the cited theorem. The relation
+/-- **Proposition 5.3** with its clauses on polynomial time. The relation
 `R` is decided in polynomial time, and its words have length `n x`. -/
-theorem exists_uniformTest (hPCPP : StrongCanonicalPCPP) {X : Type} [Coded X]
+theorem exists_uniformTest {X : Type} [Coded X]
     {R : X → List Bool → Bool} {n : X → ℕ} (hR : PolyTime fun x : X × List Bool => R x.1 x.2)
     (hn : PolyTime n) (hlen : ∀ x y, R x y = true → y.length = n x) {δ : ℝ} (hδ : 0 < δ)
     (hδ' : δ < 1 / 4) : ∃ q, 1 ≤ q ∧ Nonempty (UniformTest X n R δ q) := by
   classical
   obtain ⟨α, Q, c, p, canonical, V, hα, hcan, hV, hp, hplen, hrange, hcomplete, hsound⟩ :=
-    hPCPP.coded hR hn hlen
+    PCPP.exists_pcpp hR hn hlen
   let β := min (α * δ) 1
   have hβ : 0 < β := lt_min (by positivity) one_pos
   obtain ⟨t, ht⟩ := exists_pow_lt_of_lt_one (show (0 : ℝ) < 1 / 2 by norm_num)
@@ -334,8 +334,7 @@ theorem exists_uniformTest (hPCPP : StrongCanonicalPCPP) {X : Type} [Coded X]
       rw [Word.list, Word.list, List.ofFn_succ_last]
     have hbase : β ≤ Pr (uniform (Word (r x))) {ρ | verdict (fun a => V (x, (ρ.list, a)))
         (fun i => (y.list ++ P'.list).getD i false) Q [] = false} := by
-      refine (min_le_left _ _).trans (hsound x y P' δ (by linarith) fun y' _ hy' _ => ?_)
-      exact (hfar y' hy').le.trans (le_max_left _ _)
+      exact (min_le_left _ _).trans (hsound x y P' δ (by linarith) fun y' hy' => (hfar y' hy').le)
     refine le_trans ?_ ((one_sub_pow_le_Pr (t := t) _ hbase).trans
       (Pr_mono _ fun ρ hρ => ?_))
     · linarith

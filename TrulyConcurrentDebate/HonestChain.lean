@@ -10,8 +10,8 @@ constraint and whose copies agree with an input, such an assignment of the next 
 builds it step by step: the clones take the values of their copies, the ends take the values of
 their vertices, the vertices added by the expander take a fixed value, the powered vertices hold the
 opinions of the assignment, and the composed graph holds the blocks, the long codes and the answers
-to the tests (Dinur, Lemma 1.6 and the proofs of completeness in Sections 3 and 4). Here that
-assignment is written out, as `NGraph.honestNext`, so that it can later be computed.
+to the tests, as in the proofs of completeness of the steps in Sections 3 and 4 of Dinur's paper.
+Here that assignment is written out, as `NGraph.honestNext`, so that it can later be computed.
 -/
 
 @[expose] public section

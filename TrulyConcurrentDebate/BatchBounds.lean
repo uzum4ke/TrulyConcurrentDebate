@@ -130,7 +130,7 @@ end OneBatch
 
 /-- Theorem 8.8 for one batch with its parameters chosen. The number `T` of trials depends on `ε`
 alone. -/
-theorem exists_oneBatch (hPCPP : StrongCanonicalPCPP) {ε : ℝ} (h₀ : 0 < ε) (h₁ : ε < 1 / 2) :
+theorem exists_oneBatch {ε : ℝ} (h₀ : 0 < ε) (h₁ : ε < 1 / 2) :
     ∃ T q K : ℕ, ∃ (_ : NeZero T) (_ : NeZero q), ∀ {N : ℕ} [NeZero N] (C : Circuit N),
       ∃ (P : OneBatch N C.eval) (hq : P.q = q),
         have : NeZero P.q := hq ▸ inferInstance
@@ -141,7 +141,7 @@ theorem exists_oneBatch (hPCPP : StrongCanonicalPCPP) {ε : ℝ} (h₀ : 0 < ε)
   obtain ⟨A, hA⟩ := exists_simple_sketch (η := ε / 4) (by linarith) (by linarith)
   have hδ₀ : 0 < ε / 32 := by linarith
   have hδ₁ : ε / 32 < 1 / 4 := by linarith
-  obtain ⟨q, K, hq, htest⟩ := exists_tableTest hPCPP (2 * A + 15) hδ₀ hδ₁
+  obtain ⟨q, K, hq, htest⟩ := exists_tableTest (2 * A + 15) hδ₀ hδ₁
   obtain ⟨T, hT, herr⟩ := exists_batchTrials h₀ hq
   have hT' : NeZero T := ⟨by omega⟩
   have hq' : NeZero q := ⟨by omega⟩
@@ -160,11 +160,11 @@ theorem exists_oneBatch (hPCPP : StrongCanonicalPCPP) {ε : ℝ} (h₀ : 0 < ε)
 batch of private questions attains (2.2) for any problem decided by a circuit of size `S` on `N`
 bits with `O_ε(log²(N+1) + log(S+2))` bits, "the first table … with zero shift" and `T` trials.
 "The number of copies depends only on `ε`." For polynomial-size circuits this is `O(log² N)`. -/
-theorem one_batch (hPCPP : StrongCanonicalPCPP) {ε : ℝ} (h₀ : 0 < ε) (h₁ : ε < 1 / 2) :
+theorem one_batch {ε : ℝ} (h₀ : 0 < ε) (h₁ : ε < 1 / 2) :
     ∃ (n : ℕ) (K : ℝ), ∀ {N : ℕ}, 1 ≤ N → ∀ (f : Problem N) (C : Circuit N), C.Decides f →
       ∃ P : Batches N 1, Nat.card P.Copy = n ∧ P.protocol.Correct f ε ∧
         (P.fixedFields.cost : ℝ) ≤ K * (logb 2 (N + 1) ^ 2 + logb 2 (C.size + 2)) := by
-  obtain ⟨T, q, K, hT, hq, h⟩ := exists_oneBatch hPCPP h₀ h₁
+  obtain ⟨T, q, K, hT, hq, h⟩ := exists_oneBatch h₀ h₁
   refine ⟨Nat.card (OneCopy T), K * 4, fun {N} hN f C hC => ?_⟩
   have : NeZero N := ⟨by omega⟩
   obtain ⟨P, rfl, hP, hcost⟩ := h C
@@ -265,7 +265,7 @@ theorem guarantees {ε : ℝ} (h₀ : 0 < ε) (h₁ : ε < 1 / 2) {A K S : ℕ}
 end TwoBatches
 
 /-- Theorem 8.8 for two batches with its parameters chosen. -/
-theorem exists_twoBatches (hPCPP : StrongCanonicalPCPP) {ε : ℝ} (h₀ : 0 < ε) (h₁ : ε < 1 / 2) :
+theorem exists_twoBatches {ε : ℝ} (h₀ : 0 < ε) (h₁ : ε < 1 / 2) :
     ∃ T q K : ℕ, ∃ (_ : NeZero T) (_ : NeZero q), ∀ {N : ℕ} [NeZero N] (C : Circuit N),
       ∃ (P : TwoBatches N C.eval) (hq : P.q = q),
         have : NeZero P.q := hq ▸ inferInstance
@@ -275,7 +275,7 @@ theorem exists_twoBatches (hPCPP : StrongCanonicalPCPP) {ε : ℝ} (h₀ : 0 < �
   obtain ⟨A, hA⟩ := exists_simple_sketch (η := ε / 4) (by linarith) (by linarith)
   have hδ₀ : 0 < ε / 32 := by linarith
   have hδ₁ : ε / 32 < 1 / 4 := by linarith
-  obtain ⟨q, K, hq, htest⟩ := exists_tableTest hPCPP (3 * A + 17) hδ₀ hδ₁
+  obtain ⟨q, K, hq, htest⟩ := exists_tableTest (3 * A + 17) hδ₀ hδ₁
   obtain ⟨T, hT, herr⟩ := exists_batchTrials h₀ hq
   have hT' : NeZero T := ⟨by omega⟩
   have hq' : NeZero q := ⟨by omega⟩
@@ -298,11 +298,11 @@ theorem exists_twoBatches (hPCPP : StrongCanonicalPCPP) {ε : ℝ} (h₀ : 0 < �
 batches of private questions attains (2.2) for any problem decided by a circuit of size `S` on `N`
 bits with `O_ε(log(N+S+2))` bits. "The number of copies depends only on `ε`." For polynomial-size
 circuits this is `O(log N)`. -/
-theorem two_batches (hPCPP : StrongCanonicalPCPP) {ε : ℝ} (h₀ : 0 < ε) (h₁ : ε < 1 / 2) :
+theorem two_batches {ε : ℝ} (h₀ : 0 < ε) (h₁ : ε < 1 / 2) :
     ∃ (n : ℕ) (K : ℝ), ∀ {N : ℕ}, 1 ≤ N → ∀ (f : Problem N) (C : Circuit N), C.Decides f →
       ∃ P : Batches N 2, Nat.card P.Copy = n ∧ P.protocol.Correct f ε ∧
         (P.fixedFields.cost : ℝ) ≤ K * logb 2 (N + C.size + 2) := by
-  obtain ⟨T, q, K, hT, hq, h⟩ := exists_twoBatches hPCPP h₀ h₁
+  obtain ⟨T, q, K, hT, hq, h⟩ := exists_twoBatches h₀ h₁
   refine ⟨Nat.card (TwoCopy T), K * 4, fun {N} hN f C hC => ?_⟩
   have : NeZero N := ⟨by omega⟩
   obtain ⟨P, rfl, hP, hcost⟩ := h C

@@ -376,21 +376,21 @@ example {n : ℕ} (F : Word n → Bool) : averageSensitivity F =
 
 /-! ### Theorems 6.4 and 7.2 -/
 
-example (hPCPP : StrongCanonicalPCPP) {ε : ℝ} (h₀ : 0 < ε) (h₁ : ε < 1 / 2) :
+example {ε : ℝ} (h₀ : 0 < ε) (h₁ : ε < 1 / 2) :
     ∃ (M : ℕ) (K : ℝ), 1 ≤ M ∧ ∀ {N : ℕ}, 1 ≤ N → ∀ (f : Problem N) (C : Circuit N), C.Decides f →
       ∃ (R : twoStageOrder M → Type) (_ : ∀ e, Finite (R e)) (_ : ∀ e, Nonempty (R e))
         (J : Judge (Debate.fullDisclosure (twoStageOrder M) R).Transcript N),
           ((Debate.fullDisclosure (twoStageOrder M) R).protocol J.toRandom).Correct f ε ∧
           ((Debate.fullDisclosure (twoStageOrder M) R).fixedFields.cost : ℝ) ≤
             K * (Real.logb 2 (N + 1) ^ 2 + Real.logb 2 (C.size + 2)) :=
-  two_stages hPCPP h₀ h₁
+  two_stages h₀ h₁
 
-example (hPCPP : StrongCanonicalPCPP) {ε : ℝ} (h₀ : 0 < ε) (h₁ : ε < 1 / 2) :
+example {ε : ℝ} (h₀ : 0 < ε) (h₁ : ε < 1 / 2) :
     ∃ (M : ℕ) (K : ℝ), 1 ≤ M ∧ ∀ {N : ℕ}, 1 ≤ N → ∀ (f : Problem N) (C : Circuit N), C.Decides f →
       ∃ (D : Debate (threeStageOrder M)) (J : Judge D.Transcript N),
         (D.protocol J.toRandom).Correct f ε ∧
           (D.fixedFields.cost : ℝ) ≤ K * Real.logb 2 (N + C.size + 2) :=
-  three_stages hPCPP h₀ h₁
+  three_stages h₀ h₁
 
 example {M : ℕ} (hM : 1 ≤ M) :
     (twoStageOrder M).height = 2 ∧ Nat.card (twoStageOrder M) = 2 + 2 * (6 * (3 * M)) ∧
@@ -420,16 +420,16 @@ def Conclusion (f : ∀ N, Problem N) (ε : ℝ) : Prop :=
 theorem Conclusion.of_separated {T : Task} {ε : ℝ} (h : T.Separated ε) :
     Conclusion T.problem ε := ⟨h.public_rounds, h.two_stages, h.three_stages⟩
 
-example (hs : SwitchingLemma 16) (hPCPP : StrongCanonicalPCPP) {ε : ℝ} (h₀ : 0 < ε)
+example (hs : SwitchingLemma 16) {ε : ℝ} (h₀ : 0 < ε)
     (h₁ : ε < 1 / 2) : Conclusion (fun N => .total (parity (N := N))) ε ∧
       ∀ θ : ℝ, 0 < θ → θ < 1 → Conclusion (fun N => .total (threshold (N := N) ⌈θ * N⌉₊)) ε :=
-  (communication_at_fixed_depth hs hPCPP h₀ h₁).imp (Conclusion.of_separated (T := .parity))
+  (communication_at_fixed_depth hs h₀ h₁).imp (Conclusion.of_separated (T := .parity))
     fun h θ hθ₀ hθ₁ => Conclusion.of_separated (T := .threshold θ) (h θ hθ₀ hθ₁)
 
-example (hs : SwitchingLemma 16) (hPCPP : StrongCanonicalPCPP) {ε : ℝ} (h₀ : 0 < ε)
+example (hs : SwitchingLemma 16) {ε : ℝ} (h₀ : 0 < ε)
     (h₁ : ε < 1 / 2) : Conclusion (fun N => (AuditEncoding.schedule (auditSize N) N).fixedTotals
       (2 * auditSize N - 1)) ε :=
-  Conclusion.of_separated (exceeding_delegated_authority hs hPCPP h₀ h₁)
+  Conclusion.of_separated (exceeding_delegated_authority hs h₀ h₁)
 
 end
 
@@ -532,7 +532,7 @@ example {N r b : ℕ} [NeZero N] (hr : 1 ≤ r) (h : N ≤ b ^ r) :
 
 /-! ### Theorem 8.2 -/
 
-example (hs : SwitchingLemma 16) (hPCPP : StrongCanonicalPCPP) (hF : FormulaSensitivityBound)
+example (hs : SwitchingLemma 16) (hF : FormulaSensitivityBound)
     {ε : ℝ} (h₀ : 0 < ε) (h₁ : ε < 1 / 2) : ∃ (O : LabelledOrder) (loc pub : Disclosure O),
       O.height = 2 ∧ (∀ e, pub e = Set.univ) ∧
       (∃ K : ℝ, ∀ N : ℕ, 1 ≤ N → ∀ T : Task,
@@ -542,7 +542,7 @@ example (hs : SwitchingLemma 16) (hPCPP : StrongCanonicalPCPP) (hF : FormulaSens
       ∃ c : ℝ, 0 < c ∧ ∀ N : ℕ, 4 ≤ N → ∀ v ∈ ({loc, pub} : Set (Disclosure O)),
         ((⌈c * √N⌉₊ : ℕ) : ℕ∞) ≤ v.cost 0 (.total (parity (N := N))) ∧
           v.cost 0 (.total (parity (N := N))) ≤ (⌊8 * √N⌋₊ : ℕ) := by
-  obtain ⟨M, h⟩ := changing_disclosure_alone hs hPCPP hF h₀ h₁
+  obtain ⟨M, h⟩ := changing_disclosure_alone hs hF h₀ h₁
   exact ⟨matchedOrder M, localRule M, publicRule M, h.1, fun _ => rfl, h.2⟩
 
 /-! ### The rest of Theorem 9.2 and Example 9.5 -/
@@ -568,14 +568,14 @@ example (hs : SwitchingLemma 16) {r : ℕ} (hr : 1 ≤ r) (D : ∀ _ : ℕ, Publ
     (fun _ => by omega) (tendsto_add_atTop_nat 3) D J E hcost
   exact ⟨o, ho, fun N H _ u v => (h N H u v).1⟩
 
-example (hPCPP : StrongCanonicalPCPP) {ε : ℝ} (h₀ : 0 < ε) (h₁ : ε < 1 / 2) :
+example {ε : ℝ} (h₀ : 0 < ε) (h₁ : ε < 1 / 2) :
     ∃ (K : ℕ) (_ : NeZero K), K = ⌈1 / ε⌉₊ ∧ (1 : ℝ) / K ≤ ε ∧
       (∃ (M : ℕ) (A : ℝ), 1 ≤ M ∧ ∀ {N : ℕ} (hN : 3 ≤ N), ∃ (D : Debate (twoStageOrder M))
         (J : Judge D.Transcript N), (D.fixedFields.cost : ℝ) ≤ A * Real.logb 2 (N + 1) ^ 2 ∧
           WrongPairs hN K D J) ∧
       ∃ (M : ℕ) (A : ℝ), 1 ≤ M ∧ ∀ {N : ℕ} (hN : 3 ≤ N), ∃ (D : Debate (threeStageOrder M))
         (J : Judge D.Transcript N), (D.fixedFields.cost : ℝ) ≤ A * Real.logb 2 (N + 1) ∧
-          WrongPairs hN K D J := zero_regret_on_balanced_audits hPCPP h₀ h₁
+          WrongPairs hN K D J := zero_regret_on_balanced_audits h₀ h₁
 
 /-! ### Appendix D -/
 
@@ -585,12 +585,12 @@ example {N : ℕ} [NeZero N] {a b : ℕ} (hab : a < b) {ε : ℝ} (h₀ : 0 < ε
         E.cost ≤ 2 * ⌈2 * ((N : ℝ) / (b - a : ℕ)) ^ 2 * Real.log (1 / ε)⌉₊ *
           (Nat.clog 2 N + 1) := two_round_sampling hab h₀ (by linarith)
 
-example (hPCPP : StrongCanonicalPCPP) {ε : ℝ} (h₀ : 0 < ε) (h₁ : ε < 1 / 2) :
+example {ε : ℝ} (h₀ : 0 < ε) (h₁ : ε < 1 / 2) :
     ∃ c K : ℝ, 0 < c ∧ ∀ N a b : ℕ, a < b → b ≤ N →
       c * Real.logb 2 (1 + N / (b - a : ℕ)) ≤ (freeCost ε (gapThreshold N a b)).toNat + 1 ∧
         ((freeCost ε (gapThreshold N a b)).toNat : ℝ) + 1 ≤
           K * Real.logb 2 (1 + N / (b - a : ℕ)) := by
-  obtain ⟨c, K, hc, h⟩ := optimal_with_public_sample hPCPP h₀ h₁
+  obtain ⟨c, K, hc, h⟩ := optimal_with_public_sample h₀ h₁
   refine ⟨c, K, hc, fun N a b hab hb => ?_⟩
   obtain ⟨-, hlow, hle, hup⟩ := h N a b hab hb
   exact ⟨hlow, (add_le_add_left (Nat.cast_le.mpr hle) 1).trans hup⟩
@@ -670,14 +670,14 @@ example {N k : ℕ} (P : Batches N k) (z : Word N) (p : ∀ i, P.Plan i) :
     P.protocol.verdict z p = P.law.map fun ω =>
       P.rule ω (P.run ω p) (z (P.address ω (P.run ω p))) := rfl
 
-example (hPCPP : StrongCanonicalPCPP) {ε : ℝ} (h₀ : 0 < ε) (h₁ : ε < 1 / 2) :
+example {ε : ℝ} (h₀ : 0 < ε) (h₁ : ε < 1 / 2) :
     (∃ (n : ℕ) (K : ℝ), ∀ {N : ℕ}, 1 ≤ N → ∀ (f : Problem N) (C : Circuit N), C.Decides f →
       ∃ P : Batches N 1, Nat.card P.Copy = n ∧ P.protocol.Correct f ε ∧
         (P.fixedFields.cost : ℝ) ≤ K * (Real.logb 2 (N + 1) ^ 2 + Real.logb 2 (C.size + 2))) ∧
     ∃ (n : ℕ) (K : ℝ), ∀ {N : ℕ}, 1 ≤ N → ∀ (f : Problem N) (C : Circuit N), C.Decides f →
       ∃ P : Batches N 2, Nat.card P.Copy = n ∧ P.protocol.Correct f ε ∧
         (P.fixedFields.cost : ℝ) ≤ K * Real.logb 2 (N + C.size + 2) :=
-  ⟨one_batch hPCPP h₀ h₁, two_batches hPCPP h₀ h₁⟩
+  ⟨one_batch h₀ h₁, two_batches h₀ h₁⟩
 
 example (hUR : UniversalRelationBound) {T : Task} (hT : T.Interior) {ε : ℝ} (hε : ε < 1 / 2) :
     (∃ c : ℝ, 0 < c ∧ ∃ N₀ : ℕ, ∀ N ≥ N₀, ∀ (P : Batches N 1) (E : Encoding P.Interaction),
@@ -687,13 +687,13 @@ example (hUR : UniversalRelationBound) {T : Task} (hT : T.Interior) {ε : ℝ} (
   ⟨Task.one_batch_lower hUR hT hε, fun hN P E h => Task.batches_lower hT hN P E h⟩
 
 open Asymptotics Filter in
-example (hUR : UniversalRelationBound) (hPCPP : StrongCanonicalPCPP) {ε : ℝ} (h₀ : 0 < ε)
+example (hUR : UniversalRelationBound) {ε : ℝ} (h₀ : 0 < ε)
     (h₁ : ε < 1 / 2) {T : Task} (hT : T.Interior) :
     ((fun N : ℕ => ((batchCost 1 ε (T.problem N)).toNat : ℝ)) =Θ[atTop]
       fun N : ℕ => Real.logb 2 ((N : ℝ) + 1) ^ 2) ∧
     ((fun N : ℕ => ((batchCost 2 ε (T.problem N)).toNat : ℝ)) =Θ[atTop]
       fun N : ℕ => Real.logb 2 ((N : ℝ) + 1)) :=
-  Task.batch_optimum hUR hPCPP h₀ h₁ hT
+  Task.batch_optimum hUR h₀ h₁ hT
 
 example {N k : ℕ} (ε : ℝ) (f : Problem N) : batchCost k ε f =
     ⨅ (P : Batches N k) (_ : P.protocol.Correct f ε) (E : Encoding P.Interaction),
@@ -719,13 +719,13 @@ example {T : Task} (hT : T.Interior) {ε : ℝ} (hε : ε < 1 / 2) :
   Unconditional.Task.one_batch_lower hT hε
 
 open Asymptotics Filter in
-example (hPCPP : StrongCanonicalPCPP) {ε : ℝ} (h₀ : 0 < ε) (h₁ : ε < 1 / 2) {T : Task}
+example {ε : ℝ} (h₀ : 0 < ε) (h₁ : ε < 1 / 2) {T : Task}
     (hT : T.Interior) :
     ((fun N : ℕ => ((batchCost 1 ε (T.problem N)).toNat : ℝ)) =Θ[atTop]
       fun N : ℕ => Real.logb 2 ((N : ℝ) + 1) ^ 2) ∧
     ((fun N : ℕ => ((batchCost 2 ε (T.problem N)).toNat : ℝ)) =Θ[atTop]
       fun N : ℕ => Real.logb 2 ((N : ℝ) + 1)) :=
-  Unconditional.Task.batch_optimum hPCPP h₀ h₁ hT
+  Unconditional.Task.batch_optimum h₀ h₁ hT
 
 /-! ### The remark after Proposition 8.6 -/
 

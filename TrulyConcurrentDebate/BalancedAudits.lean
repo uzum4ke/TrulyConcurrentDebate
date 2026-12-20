@@ -180,7 +180,7 @@ open Protocol in
 /-- **Theorem 9.2**, local debates on balanced audits. "The local debates of Theorem 6.4 give
 `ℰ(ū,v̄) ≤ ε + R_+ + R_−`", and the same for paired sampling with `E_z max_j r_{j,z}`. The debates
 are those of `Task.two_stages`, with their cost `O_ε(log²(N+1))`. -/
-theorem local_balanced_audits (hPCPP : StrongCanonicalPCPP) {ε : ℝ} (h₀ : 0 < ε)
+theorem local_balanced_audits {ε : ℝ} (h₀ : 0 < ε)
     (h₁ : ε < 1 / 2) : ∃ (M : ℕ) (K : ℝ), 1 ≤ M ∧ ∀ {N : ℕ} (hN : 3 ≤ N),
       ∃ (R : twoStageOrder M → Type) (_ : ∀ e, Finite (R e)) (_ : ∀ e, Nonempty (R e))
         (J : Judge (Debate.fullDisclosure (twoStageOrder M) R).Transcript N),
@@ -197,7 +197,7 @@ theorem local_balanced_audits (hPCPP : StrongCanonicalPCPP) {ε : ℝ} (h₀ : 0
                 ε + meanRegret (balanced hN) u v .pos + meanRegret (balanced hN) u v .neg ∧
               pairedError (balanced hN) u v ≤
                 ε + expect (balanced hN) fun z => max (regret u v z .pos) (regret u v z .neg) := by
-  obtain ⟨M, K, hM, h⟩ := Task.two_stages hPCPP h₀ h₁
+  obtain ⟨M, K, hM, h⟩ := Task.two_stages h₀ h₁
   refine ⟨M, K, hM, fun {N} hN => ?_⟩
   obtain ⟨R, hR, hR', J, hJ, hcost⟩ := h (by omega : 1 ≤ N) .audit
   exact ⟨R, hR, hR', J, hJ, hcost, fun H _ u v =>

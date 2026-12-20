@@ -679,7 +679,7 @@ and `p = 1/K`. Use the audit debate of Theorem 6.4 or Theorem 7.2 at error `p`."
 the order of that debate and its communication bound. In every run of whole cycles each paired
 verdict is wrong, both average regrets vanish on balanced audits, and independent sampling has error
 `p`. -/
-theorem zero_regret_on_balanced_audits (hPCPP : StrongCanonicalPCPP) {ε : ℝ} (h₀ : 0 < ε)
+theorem zero_regret_on_balanced_audits {ε : ℝ} (h₀ : 0 < ε)
     (h₁ : ε < 1 / 2) : ∃ (K : ℕ) (_ : NeZero K), K = ⌈1 / ε⌉₊ ∧ (1 : ℝ) / K ≤ ε ∧
       (∃ (M : ℕ) (A : ℝ), 1 ≤ M ∧ ∀ {N : ℕ} (hN : 3 ≤ N), ∃ (D : Debate (twoStageOrder M))
         (J : Judge D.Transcript N), (D.fixedFields.cost : ℝ) ≤ A * logb 2 (N + 1) ^ 2 ∧
@@ -696,7 +696,7 @@ theorem zero_regret_on_balanced_audits (hPCPP : StrongCanonicalPCPP) {ε : ℝ} 
   have hp₁ : (1 : ℝ) / ⌈1 / ε⌉₊ < 1 / 2 :=
     one_div_lt_one_div_of_lt two_pos (by exact_mod_cast hK)
   refine ⟨⌈1 / ε⌉₊, hne, rfl, (one_div_le hK₀ h₀).mpr hceil, ?_, ?_⟩
-  · obtain ⟨M, q, A, hM, hq, h⟩ := exists_twoStage hPCPP hp₀ hp₁
+  · obtain ⟨M, q, A, hM, hq, h⟩ := exists_twoStage hp₀ hp₁
     generalize ⌈1 / ε⌉₊ = K at *
     refine ⟨M, (A * 21 + 2 * (1 + Nat.clog 2 K) : ℕ) * 4, NeZero.one_le, fun {N} hN => ?_⟩
     have hN₁ : 1 ≤ N := by omega
@@ -720,7 +720,7 @@ theorem zero_regret_on_balanced_audits (hPCPP : StrongCanonicalPCPP) {ε : ℝ} 
     rw [Nat.cast_mul, Nat.cast_pow, mul_assoc]
     refine mul_le_mul_of_nonneg_left ?_ (Nat.cast_nonneg _)
     nlinarith [clog_succ_le_logb hN₁, (Nat.cast_nonneg (Nat.clog 2 (N + 1)) : (0 : ℝ) ≤ _)]
-  · obtain ⟨M, q, A, hM, hq, h⟩ := exists_threeStage hPCPP hp₀ hp₁
+  · obtain ⟨M, q, A, hM, hq, h⟩ := exists_threeStage hp₀ hp₁
     generalize ⌈1 / ε⌉₊ = K at *
     refine ⟨M, (A * 21 + 2 * (1 + Nat.clog 2 K) : ℕ) * 2, NeZero.one_le, fun {N} hN => ?_⟩
     have hN₁ : 1 ≤ N := by omega

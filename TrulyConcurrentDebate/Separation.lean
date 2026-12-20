@@ -9,7 +9,8 @@ public import TrulyConcurrentDebate.ThreeStage
 # Communication at fixed depth
 
 Theorem 1.1 and Theorem 2.6, and the bounded-error part of Theorem 8.2. The lower bounds rest on the
-switching lemma and the local protocols on the strong PCPP of Paradise, both stated as hypotheses.
+switching lemma, a hypothesis here that `SwitchingProof` proves, and the local protocols on the
+proof of proximity of Proposition 5.3, proved in `UniformPCPP`.
 -/
 
 @[expose] public section
@@ -78,7 +79,7 @@ end Size
 /-- **Theorem 1.1** and **Theorem 2.6**, two stages. "Two stages of separate exchanges with full
 disclosure of each event's own past suffice with `O_ε(log²(N+1))` bits." The order is
 `twoStageOrder M`, and `M` and the constant depend on `ε` alone. -/
-theorem Task.two_stages (hPCPP : StrongCanonicalPCPP) {ε : ℝ} (h₀ : 0 < ε) (h₁ : ε < 1 / 2) :
+theorem Task.two_stages {ε : ℝ} (h₀ : 0 < ε) (h₁ : ε < 1 / 2) :
     ∃ (M : ℕ) (K : ℝ), 1 ≤ M ∧ ∀ {N : ℕ}, 1 ≤ N → ∀ T : Task,
       ∃ (R : twoStageOrder M → Type) (_ : ∀ e, Finite (R e)) (_ : ∀ e, Nonempty (R e))
         (J : Judge (Debate.fullDisclosure (twoStageOrder M) R).Transcript N),
@@ -86,7 +87,7 @@ theorem Task.two_stages (hPCPP : StrongCanonicalPCPP) {ε : ℝ} (h₀ : 0 < ε)
             (T.problem N) ε ∧
           ((Debate.fullDisclosure (twoStageOrder M) R).fixedFields.cost : ℝ) ≤
             K * logb 2 (N + 1) ^ 2 := by
-  obtain ⟨M, K, hM, h⟩ := TrulyConcurrentDebate.two_stages hPCPP h₀ h₁
+  obtain ⟨M, K, hM, h⟩ := TrulyConcurrentDebate.two_stages h₀ h₁
   refine ⟨M, |K| * 33, hM, fun {N} hN T => ?_⟩
   have : NeZero N := ⟨by omega⟩
   obtain ⟨C, hC, hS⟩ := T.exists_circuit (N := N)
@@ -108,12 +109,12 @@ theorem Task.two_stages (hPCPP : StrongCanonicalPCPP) {ε : ℝ} (h₀ : 0 < ε)
 
 /-- **Theorem 1.1** and **Theorem 2.6**, three stages, upper bound. The order is
 `threeStageOrder M`, there is no public draw and the judge is deterministic. -/
-theorem Task.three_stages (hPCPP : StrongCanonicalPCPP) {ε : ℝ} (h₀ : 0 < ε) (h₁ : ε < 1 / 2) :
+theorem Task.three_stages {ε : ℝ} (h₀ : 0 < ε) (h₁ : ε < 1 / 2) :
     ∃ (M : ℕ) (K : ℝ), 1 ≤ M ∧ ∀ {N : ℕ}, 1 ≤ N → ∀ T : Task,
       ∃ (D : Debate (threeStageOrder M)) (J : Judge D.Transcript N),
         (D.protocol J.toRandom).Correct (T.problem N) ε ∧
           (D.fixedFields.cost : ℝ) ≤ K * logb 2 (N + 1) := by
-  obtain ⟨M, K, hM, h⟩ := TrulyConcurrentDebate.three_stages hPCPP h₀ h₁
+  obtain ⟨M, K, hM, h⟩ := TrulyConcurrentDebate.three_stages h₀ h₁
   refine ⟨M, |K| * 32, hM, fun {N} hN T => ?_⟩
   have : NeZero N := ⟨by omega⟩
   obtain ⟨C, hC, hS⟩ := T.exists_circuit (N := N)
@@ -134,8 +135,9 @@ section LowerBound
 variable {Ω : Type} [Finite Ω] (law : PMF Ω) {O : Ω → LabelledOrder} (D : ∀ ω, Debate (O ω))
   (J : ∀ ω, RandomJudge (D ω).Transcript N) {B : ℕ} {ε : ℝ}
 
-/-- **Proposition 8.1** on the three tasks. "Use Proposition 8.1 for the logarithmic lower bound on
-arbitrary orders." For audits the bound is pulled back to majority on `2m − 1 ≥ N/9` bits. -/
+/-- **Proposition 8.1** on the three tasks, which the proof of Theorem 8.2 applies "for the
+logarithmic lower bound on arbitrary orders". For audits the bound is pulled back to majority on
+`2m − 1 ≥ N/9` bits. -/
 theorem Task.le_two_pow_of_initialDraw {T : Task} (hT : T.Interior) (hN : 3 ≤ N)
     (E : ∀ ω, Encoding (D ω).Transcript) (hB : ∀ ω, (E ω).cost ≤ B) (hε : ε ≤ 1 / 2)
     (h : (Protocol.initialDraw law fun ω => (D ω).protocol (J ω)).Directional (T.problem N) ε) :
@@ -284,14 +286,14 @@ theorem isTheta_logb_succ {u : ℕ → ℕ} {ε K : ℝ} (hε : ε < 1 / 2)
 of the past as queries, the optimum is `Θ_ε(log(N+1))`, even allowing a free initial public draw and
 private terminal randomness." It holds for the optimum over all debates of height at most three with
 these resources, and for the optimum without them on the one order `threeStageOrder M`. -/
-theorem Task.three_stage_optimum (hPCPP : StrongCanonicalPCPP) {ε : ℝ} (h₀ : 0 < ε)
+theorem Task.three_stage_optimum {ε : ℝ} (h₀ : 0 < ε)
     (h₁ : ε < 1 / 2) : ∃ M : ℕ, 1 ≤ M ∧ (threeStageOrder M).height = 3 ∧
       ∀ T : Task, T.Interior →
         ((fun N : ℕ => ((stagedCost 3 ε (T.problem N)).toNat : ℝ)) =Θ[atTop]
           fun N : ℕ => logb 2 ((N : ℝ) + 1)) ∧
         ((fun N : ℕ => ((orderCost (threeStageOrder M) ε (T.problem N)).toNat : ℝ)) =Θ[atTop]
           fun N : ℕ => logb 2 ((N : ℝ) + 1)) := by
-  obtain ⟨M, K, hM, h⟩ := Task.three_stages hPCPP h₀ h₁
+  obtain ⟨M, K, hM, h⟩ := Task.three_stages h₀ h₁
   refine ⟨M, hM, height_threeStageOrder hM, fun T hT => ?_⟩
   have hle (N : ℕ) : stagedCost 3 ε (T.problem N) ≤ orderCost (threeStageOrder M) ε (T.problem N) :=
     stagedCost_le_orderCost (height_threeStageOrder hM).le
@@ -346,17 +348,17 @@ structure Task.Separated (T : Task) (ε : ℝ) : Prop where
     (fun N : ℕ => ((orderCost (threeStageOrder M) ε (T.problem N)).toNat : ℝ)) =Θ[atTop]
       fun N : ℕ => logb 2 ((N : ℝ) + 1)
 
-theorem Task.separated (hs : SwitchingLemma 16) (hPCPP : StrongCanonicalPCPP) {T : Task}
+theorem Task.separated (hs : SwitchingLemma 16) {T : Task}
     (hT : T.Interior) {ε : ℝ} (h₀ : 0 < ε) (h₁ : ε < 1 / 2) : T.Separated ε where
   public_rounds r hr := T.rpow_le_cost hs hT hr h₀.le h₁
   two_stages := by
-    obtain ⟨M, K, hM, h⟩ := Task.two_stages hPCPP h₀ h₁
+    obtain ⟨M, K, hM, h⟩ := Task.two_stages h₀ h₁
     exact ⟨M, K, height_twoStageOrder hM, fun N hN => h hN T⟩
   three_stages := by
-    obtain ⟨M, -, -, h⟩ := Task.three_stage_optimum hPCPP h₀ h₁
+    obtain ⟨M, -, -, h⟩ := Task.three_stage_optimum h₀ h₁
     exact (h T hT).1
   three_stage_order := by
-    obtain ⟨M, -, hM, h⟩ := Task.three_stage_optimum hPCPP h₀ h₁
+    obtain ⟨M, -, hM, h⟩ := Task.three_stage_optimum h₀ h₁
     exact ⟨M, hM, (h T hT).2⟩
 
 /-- "The bounds for one, two and three rounds are respectively `Ω(√N)`, `Ω(N^{1/5})` and
@@ -368,17 +370,17 @@ theorem roundExponent_one_two_three :
 `z ∈ {0,1}^N` be parity or the threshold `1{|z| ≥ ⌈θN⌉}`, where `|z|` is Hamming weight and
 `0 < θ < 1` is fixed." Then public rounds need a power of `N` and separate exchanges a power of
 `log N`, as spelt out in `Task.Separated`. -/
-theorem communication_at_fixed_depth (hs : SwitchingLemma 16) (hPCPP : StrongCanonicalPCPP)
+theorem communication_at_fixed_depth (hs : SwitchingLemma 16)
     {ε : ℝ} (h₀ : 0 < ε) (h₁ : ε < 1 / 2) :
     Task.parity.Separated ε ∧ ∀ θ : ℝ, 0 < θ → θ < 1 → (Task.threshold θ).Separated ε :=
-  ⟨Task.separated (T := .parity) hs hPCPP trivial h₀ h₁,
-    fun _ hθ₀ hθ₁ => Task.separated (T := .threshold _) hs hPCPP ⟨hθ₀, hθ₁⟩ h₀ h₁⟩
+  ⟨Task.separated (T := .parity) hs trivial h₀ h₁,
+    fun _ hθ₀ hθ₁ => Task.separated (T := .threshold _) hs ⟨hθ₀, hθ₁⟩ h₀ h₁⟩
 
 /-- **Theorem 2.6** (exceeding delegated authority). "There is a family of schedules with the
 following bounds even when the final balance is zero and the total number of purchases is fixed."
 The family is `AuditEncoding.schedule`, and the promise of `auditTask` fixes both quantities. -/
-theorem exceeding_delegated_authority (hs : SwitchingLemma 16) (hPCPP : StrongCanonicalPCPP)
+theorem exceeding_delegated_authority (hs : SwitchingLemma 16)
     {ε : ℝ} (h₀ : 0 < ε) (h₁ : ε < 1 / 2) : Task.audit.Separated ε :=
-  Task.separated (T := .audit) hs hPCPP trivial h₀ h₁
+  Task.separated (T := .audit) hs trivial h₀ h₁
 
 end TrulyConcurrentDebate

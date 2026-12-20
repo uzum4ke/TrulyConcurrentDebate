@@ -276,7 +276,7 @@ finite, owner-labelled order of height two, independent of `N`, with two disclos
 and `q^Pub`. For parity and for every fixed interior cutoff, the optimal costs on this order satisfy
 `B^Loc_ε(N) = O_ε(log²(N+1))`, `B^Pub_ε(N) = Ω(N^{1/5})`." "At zero error the optimal cost for
 parity is `Θ(√N)` under both rules." -/
-theorem changing_disclosure_alone (hs : SwitchingLemma 16) (hPCPP : StrongCanonicalPCPP)
+theorem changing_disclosure_alone (hs : SwitchingLemma 16)
     (hF : FormulaSensitivityBound) {ε : ℝ} (h₀ : 0 < ε) (h₁ : ε < 1 / 2) :
     ∃ M : ℕ, (matchedOrder M).height = 2 ∧
       (∃ K : ℝ, ∀ N : ℕ, 1 ≤ N → ∀ T : Task,
@@ -287,7 +287,7 @@ theorem changing_disclosure_alone (hs : SwitchingLemma 16) (hPCPP : StrongCanoni
         ∀ v ∈ ({localRule M, publicRule M} : Set (Disclosure _)),
           ((⌈c * √N⌉₊ : ℕ) : ℕ∞) ≤ v.cost 0 (Task.parity.problem N) ∧
             v.cost 0 (Task.parity.problem N) ≤ (⌊8 * √N⌋₊ : ℕ) := by
-  obtain ⟨M, hM, hheight, hloc, hpub⟩ := changing_disclosure hs hPCPP h₀ h₁
+  obtain ⟨M, hM, hheight, hloc, hpub⟩ := changing_disclosure hs h₀ h₁
   obtain ⟨c, hc, h⟩ := changing_disclosure_exact hF
   exact ⟨M, hheight, hloc, hpub, c, hc, h M hM⟩
 

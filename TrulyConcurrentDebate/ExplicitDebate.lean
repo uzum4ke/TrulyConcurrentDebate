@@ -54,7 +54,7 @@ theorem feasible_maskLength (R R' D : ℕ) :
   fun_prop
 
 /-- **Proposition 5.3** for the tables `W^all`, with its clauses on polynomial time. -/
-theorem exists_allTest (hPCPP : StrongCanonicalPCPP) (R R' D : ℕ) {δ : ℝ} (hδ : 0 < δ)
+theorem exists_allTest (R R' D : ℕ) {δ : ℝ} (hδ : 0 < δ)
     (hδ' : δ < 1 / 4) : ∃ q, 1 ≤ q ∧ Nonempty (AllTest R R' D δ q) := by
   have hn : PolyTime fun K : Σ N, Circuit N => allLength R R' D K.2.listing.1 :=
     Feasible.polyTime (feasible_allLength R R' D)
@@ -65,10 +65,10 @@ theorem exists_allTest (hPCPP : StrongCanonicalPCPP) (R R' D : ℕ) {δ : ℝ} (
     Feasible.polyTime h
   have hlen : ∀ (K : Σ N, Circuit N) (y : List Bool), allValid R R' D K.2.listing y = true →
       y.length = allLength R R' D K.2.listing.1 := fun _ _ h => length_of_allValid h
-  exact exists_uniformTest hPCPP hR hn hlen hδ hδ'
+  exact exists_uniformTest hR hn hlen hδ hδ'
 
 /-- **Proposition 5.3** for the tables `W^mask`, with its clauses on polynomial time. -/
-theorem exists_maskTest (hPCPP : StrongCanonicalPCPP) (R R' D : ℕ) {δ : ℝ} (hδ : 0 < δ)
+theorem exists_maskTest (R R' D : ℕ) {δ : ℝ} (hδ : 0 < δ)
     (hδ' : δ < 1 / 4) : ∃ q, 1 ≤ q ∧ Nonempty (MaskTest R R' D δ q) := by
   have hn : PolyTime fun K : Σ N, Circuit N => maskLength R R' D K.2.listing.1 :=
     Feasible.polyTime (feasible_maskLength R R' D)
@@ -79,7 +79,7 @@ theorem exists_maskTest (hPCPP : StrongCanonicalPCPP) (R R' D : ℕ) {δ : ℝ} 
     Feasible.polyTime h
   have hlen : ∀ (K : Σ N, Circuit N) (y : List Bool), maskValid R R' D K.2.listing y = true →
       y.length = maskLength R R' D K.2.listing.1 := fun _ _ h => length_of_maskValid h
-  exact exists_uniformTest hPCPP hR hn hlen hδ hδ'
+  exact exists_uniformTest hR hn hlen hδ hδ'
 
 /-! ### The explicit constructions -/
 
@@ -194,18 +194,18 @@ structure ExplicitThreeStageParams (ε : ℝ) extends ExplicitConstants ε where
 attribute [instance] ExplicitTwoStageParams.hq ExplicitTwoStageParams.hM
   ExplicitThreeStageParams.hq ExplicitThreeStageParams.hM
 
-theorem ExplicitTwoStageParams.nonempty (hPCPP : StrongCanonicalPCPP) {ε : ℝ} (h₀ : 0 < ε)
+theorem ExplicitTwoStageParams.nonempty {ε : ℝ} (h₀ : 0 < ε)
     (h₁ : ε < 1 / 2) : Nonempty (ExplicitTwoStageParams ε) := by
   obtain ⟨E⟩ := ExplicitConstants.nonempty h₀ h₁
-  obtain ⟨q, hq, ⟨U⟩⟩ := exists_allTest hPCPP E.R E.R' E.D (δ := ε / 32) (by linarith)
+  obtain ⟨q, hq, ⟨U⟩⟩ := exists_allTest E.R E.R' E.D (δ := ε / 32) (by linarith)
     (by linarith)
   obtain ⟨M, hM, herr⟩ := exists_trials h₀ hq
   exact ⟨{ E with q, M, hq := ⟨by omega⟩, hM := ⟨by omega⟩, test := U, herr }⟩
 
-theorem ExplicitThreeStageParams.nonempty (hPCPP : StrongCanonicalPCPP) {ε : ℝ} (h₀ : 0 < ε)
+theorem ExplicitThreeStageParams.nonempty {ε : ℝ} (h₀ : 0 < ε)
     (h₁ : ε < 1 / 2) : Nonempty (ExplicitThreeStageParams ε) := by
   obtain ⟨E⟩ := ExplicitConstants.nonempty h₀ h₁
-  obtain ⟨q, hq, ⟨U⟩⟩ := exists_maskTest hPCPP E.R E.R' E.D (δ := ε / 32) (by linarith)
+  obtain ⟨q, hq, ⟨U⟩⟩ := exists_maskTest E.R E.R' E.D (δ := ε / 32) (by linarith)
     (by linarith)
   obtain ⟨M, hM, herr⟩ := exists_trials h₀ hq
   exact ⟨{ E with q, M, hq := ⟨by omega⟩, hM := ⟨by omega⟩, test := U, herr }⟩

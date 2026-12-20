@@ -15,10 +15,10 @@ the paper's.
 | 4 | One public round, `Ω(√N)` | Lemmas 3.2 and 3.6, Appendix B, Theorem 3.1 and Corollary 3.7 at `r = 1` | None | Done |
 | 5 | Any fixed number of rounds | Lemmas 3.3 and 3.4, Corollaries 3.5, 3.7 and 3.8, Theorem 3.1, Remark B.1, bounded-error part of Theorem 1.2 | Switching lemma | Done, assuming the switching lemma |
 | 6 | Disagreement sketch | Lemma 4.1, Example 4.2, Appendix C | None | Done |
-| 7 | Local protocols and main separation | §5–7, Theorems 1.1, 2.6 and 8.2, rest of Theorem 9.2, Example 9.5, Appendix D | PCPP | Done, assuming the PCPP and the switching lemma, including Proposition 7.3 and the running times in Proposition 5.3 |
+| 7 | Local protocols and main separation | §5–7, Theorems 1.1, 2.6 and 8.2, rest of Theorem 9.2, Example 9.5, Appendix D | PCPP | Done, including Proposition 7.3 and the running times in Proposition 5.3; both cited results are proved in Milestone 10 |
 | 8 | Zero-error bounds | Proposition A.2, rest of Theorems 1.2 and 8.2 | Average sensitivity of formulas | Done, assuming the sensitivity bound |
-| 9 | Opening leakage and referee batches | Proposition 4.3, Lemma 8.5, Proposition 8.6, Definition 8.7, Theorem 8.8 | Universal relation, PCPP, maximal leakage | Done, assuming the PCPP for the upper bounds of Theorem 8.8 |
-| 10 | Prove the cited results | Switching lemma first | – | In progress: the switching lemma, the universal-relation bound, the maximal-leakage formula and Rossman's bound are proved; the PCPP is not |
+| 9 | Opening leakage and referee batches | Proposition 4.3, Lemma 8.5, Proposition 8.6, Definition 8.7, Theorem 8.8 | Universal relation, PCPP, maximal leakage | Done; the cited results are proved in Milestone 10 |
+| 10 | Prove the cited results | Switching lemma first | – | Done: the switching lemma, the universal-relation bound, the maximal-leakage formula, Rossman's bound and the proof of proximity behind Proposition 5.3 are proved |
 
 Milestones 2, 3, 4 and 6 depend only on Milestone 1. Milestone 5 needs 4.
 Milestone 7 needs 2, 5 and 6.
@@ -30,7 +30,7 @@ Five results are used by the paper and are not in Mathlib.
 | Result | Source | Used in | Status |
 |---|---|---|---|
 | Switching lemma | Håstad 2014, Lemma 3.3 | Lemma 3.4 | Proved: `switching_lemma` |
-| Probabilistically checkable proofs of proximity (PCPP) | Paradise 2020, Definition 1.9 and Theorem 1.12 | Proposition 5.3 | Hypothesis `StrongCanonicalPCPP` |
+| Probabilistically checkable proofs of proximity (PCPP) | Paradise 2020, Definition 1.9 and Theorem 1.12 | Proposition 5.3 | Proved in the form that Proposition 5.3 uses: `PCPP.exists_pcpp` |
 | Average sensitivity of bounded-depth formulas | Rossman 2018, Theorem 4 in the preprint | Zero-error part of Theorems 1.2 and 8.2 | Proved: `Rossman.formula_sensitivity_bound` |
 | One-way lower bound for the universal relation | Kapralov et al. 2017, Theorem 1 | Proposition 4.3, Lemma 8.5, Proposition 8.6, Theorem 8.8 | Proved: `universal_relation_bound` |
 | Maximal leakage | Issa, Wagner and Kamath 2020, Theorem 1 | The remark before Proposition 8.6 | Proved: `maximalLeakage_eq` |
@@ -45,13 +45,18 @@ Lemma 3.4 uses the switching lemma only through `(5pv)^u ≤ 2^(-u)` at
 The proof in Milestone 10 gives 16.
 
 The exact form of each hypothesis is worth checking by hand, because Lean cannot
-check it against the source. The one that remains is `StrongCanonicalPCPP` in
-[CitedPCPP](TrulyConcurrentDebate/CitedPCPP.lean). `SwitchingLemma` in
+check it against the source. `SwitchingLemma` in
 [Restriction](TrulyConcurrentDebate/Restriction.lean), `UniversalRelationBound` in
 [OneWay](TrulyConcurrentDebate/OneWay.lean) and `FormulaSensitivityBound` in
 [Sensitivity](TrulyConcurrentDebate/Sensitivity.lean) are now theorems. Their
 statements are still worth checking, because the proofs establish exactly those
 statements.
+
+The PCPP is proved in the form that the proof of Proposition 5.3 uses
+(`PCPP.exists_pcpp` in [UniformPCPP](TrulyConcurrentDebate/UniformPCPP.lean)).
+`StrongCanonicalPCPP` in [CitedPCPP](TrulyConcurrentDebate/CitedPCPP.lean) still
+states Paradise's theorem with strong canonical soundness, but no theorem takes
+it as a hypothesis any more; see "The PCPP: what is proved" below.
 
 ## Ground rules
 
@@ -382,7 +387,7 @@ The proof follows Appendix C step by step.
 
 | Paper | Lean | File |
 |---|---|---|
-| Cited PCPP (hypothesis) | `StrongCanonicalPCPP` | [CitedPCPP](TrulyConcurrentDebate/CitedPCPP.lean) |
+| Cited PCPP (statement; proved in the form used, Milestone 10) | `StrongCanonicalPCPP`, `PCPP.exists_pcpp` | [CitedPCPP](TrulyConcurrentDebate/CitedPCPP.lean), [UniformPCPP](TrulyConcurrentDebate/UniformPCPP.lean) |
 | Construction 5.1, rows and the row code | `rowBits`, `table`, `ValidTable`, `RowCode` | [Table](TrulyConcurrentDebate/Table.lean), [RowCode](TrulyConcurrentDebate/RowCode.lean) |
 | Lemma 5.2 | `exists_account` | [Table](TrulyConcurrentDebate/Table.lean) |
 | Proposition 5.3 | `ProximityTest`, `UniformTest`, `exists_uniformTest`, `exists_circuitTest`, `exists_proximityTest` | [Proximity](TrulyConcurrentDebate/Proximity.lean), [UniformTest](TrulyConcurrentDebate/UniformTest.lean), [CircuitTest](TrulyConcurrentDebate/CircuitTest.lean) |
@@ -409,16 +414,19 @@ The proof follows Appendix C step by step.
 
 ### Choices in the statements
 
-1. **The PCPP is a hypothesis.** `StrongCanonicalPCPP` is the cited theorem for every NP relation,
-   given by a polynomial-time decision `R x y` with witnesses of polynomial-time length `n x`. It
-   has the running times that the paper cites: the verifier `V` and the canonical proof are
+1. **The PCPP.** `StrongCanonicalPCPP` is the cited theorem for every NP relation, given by a
+   polynomial-time decision `R x y` with witnesses of polynomial-time length `n x`. It has the
+   running times that the paper cites: the verifier `V` and the canonical proof are
    polynomial-time, the proof has polynomial length and the tape has `c⌈log(|x|+2)⌉` bits. The
-   verifier may be adaptive. Smoothness is left out, because no proof uses it. Proposition 5.3,
-   with its clauses on polynomial time, is derived from it (`exists_uniformTest`), for circuit
-   value with the circuit as explicit input (`exists_circuitTest`). A circuit is given to the
-   machines as the list of its nodes, whose length is polynomial in `N + S`.
+   verifier may be adaptive. Smoothness is left out, because no proof uses it. Milestone 7 first
+   took it as a hypothesis. Milestone 10 proves the part of it that Proposition 5.3 uses,
+   `PCPP.exists_pcpp`, and Proposition 5.3, with its clauses on polynomial time, is derived from
+   that (`exists_uniformTest`), for circuit value with the circuit as explicit input
+   (`exists_circuitTest`). A circuit is given to the machines as the list of its nodes, whose length
+   is polynomial in `N + S`.
 2. **Which results depend on it.** All upper bounds for two or three stages do. The public lower
-   bounds depend only on the switching lemma. Proposition D.1 depends on neither.
+   bounds depend only on the switching lemma. Proposition D.1 depends on neither. Since Milestone 10
+   no statement takes the PCPP as a hypothesis.
 3. **The orders depend on `ε` alone.** `twoStageOrder M` and `threeStageOrder M` have `3M` trials. `M`
    is chosen before `N`, the circuit and the task.
 4. **Optima are infima in `ℕ∞`.** They are `⊤` if no debate works. The theorems with `Θ` show that
@@ -693,6 +701,13 @@ The proof follows Appendix C step by step.
 | Second moment of the decision-tree depth | `live`, `Killed`, `sum_W_treeDepth_sq` | [RossmanLive](TrulyConcurrentDebate/RossmanLive.lean) |
 | Rossman's Theorem 4 | `Rossman.formula_sensitivity_bound : FormulaSensitivityBound` | [RossmanBound](TrulyConcurrentDebate/RossmanBound.lean) |
 | Results of Milestone 8 without Rossman's hypothesis | `Unconditional.parity_exact_le_cost`, `Unconditional.Task.exact_le_rounds`, `Unconditional.Task.publicRoundCount_isTheta`, `Unconditional.publicCost_parity`, `Unconditional.public_rounds_at_polylogarithmic_budget`, `Unconditional.changing_disclosure_exact` and the rest of the file | [Unconditional](TrulyConcurrentDebate/Unconditional.lean) |
+| Cook–Levin: a circuit for `R x` with the witness as input | `CookLevin.exists_circuit` | [Tableau](TrulyConcurrentDebate/Tableau.lean), [CircuitBuild](TrulyConcurrentDebate/CircuitBuild.lean), [CookLevin](TrulyConcurrentDebate/CookLevin.lean) |
+| The honest assignments of the rounds | `NGraph.honestNext`, `NGraph.honest_iterate` | [HonestChain](TrulyConcurrentDebate/HonestChain.lean) |
+| The rounds and the honest assignments on tables | `Tab.nextTab`, `nextTab_tab`, `hStepD`, `NGraph.hStepD_iterate`, `Tab0.initTab_eq`, `Tab0.honest0D_eq` | [TabReduce](TrulyConcurrentDebate/TabReduce.lean), [TabPower](TrulyConcurrentDebate/TabPower.lean), [TabNext](TrulyConcurrentDebate/TabNext.lean), [TabHonest](TrulyConcurrentDebate/TabHonest.lean), [TabInitial](TrulyConcurrentDebate/TabInitial.lean) |
+| Polynomial time of the tables | `feasible_nextTab`, `feasible_hStepD`, `CookLevin.feasible_entry`, `Tab0.feasible_initTab`, `Tab0.feasible_honest0D`, `NGraph.msize_rounds_le`, `NGraph.size_tab_le` | [TabNext](TrulyConcurrentDebate/TabNext.lean), [TabHonest](TrulyConcurrentDebate/TabHonest.lean), [CircuitFeasible](TrulyConcurrentDebate/CircuitFeasible.lean), [TabInitial](TrulyConcurrentDebate/TabInitial.lean), [TabBounds](TrulyConcurrentDebate/TabBounds.lean) |
+| The verifier on tables, sampling by residues | `queryD`, `acceptD`, `NGraph.acceptD_tab`, `half_prob_le_Pr_residue`, `verdict_fixed` | [FinalQuery](TrulyConcurrentDebate/FinalQuery.lean) |
+| The proof of proximity behind Proposition 5.3 | `PCPP.exists_pcpp` | [UniformPCPP](TrulyConcurrentDebate/UniformPCPP.lean) |
+| Proposition 5.3 without the PCPP hypothesis, and everything that used it | `exists_uniformTest`, `exists_circuitTest`, `exists_proximityTest`, `two_stages`, `three_stages`, `Task.separated`, `changing_disclosure`, `Task.batch_optimum` and the rest | [UniformTest](TrulyConcurrentDebate/UniformTest.lean), [CircuitTest](TrulyConcurrentDebate/CircuitTest.lean), [Separation](TrulyConcurrentDebate/Separation.lean) |
 
 ### The switching lemma: where the proof differs from Håstad's
 
@@ -799,8 +814,8 @@ amplification*, ECCC TR05-046), in these steps:
 | P5 | Constraint graphs with input copies, preprocessing (Dinur's Lemmas 3.2 and 3.3) | Done: `ConstraintGraph.lean`, `Cloning.lean`, `DegreeReduction.lean`, `Expanderize.lean` |
 | P6 | Powering and the amplification lemma (Dinur's Lemma 3.4 and §5) | Done: `Walks.lean`, `CentralBinomial.lean`, `Powering.lean` |
 | P7 | Composition with the assignment tester (Dinur's Lemma 3.5) | Done: `Composition.lean`; the whole round (Theorem 4.1) in `Round.lean` |
-| P8 | The iteration from a circuit, and the PCPP with proximity | In progress: the iteration (`Amplification.lean`), the first graph of a circuit and Corollary 4.2 (`InitialGraph.lean`) and the final test (`FinalTest.lean`) are done; Cook–Levin for the machine model is next |
-| P9 | Polynomial time in the machine model, `UniformTest`, and Proposition 5.3 without the hypothesis | Not started |
+| P8 | The iteration from a circuit, and the PCPP with proximity | Done: the iteration (`Amplification.lean`), the first graph of a circuit and Corollary 4.2 (`InitialGraph.lean`), the final test (`FinalTest.lean`), Cook–Levin for the machine model (`Tableau.lean`, `CircuitBuild.lean`, `CookLevin.lean`) and the honest assignments of the rounds (`HonestChain.lean`) |
+| P9 | Polynomial time in the machine model, `UniformTest`, and Proposition 5.3 without the hypothesis | Done: the rounds on tables (`MargulisData.lean`, `TabReduce.lean`, `TabPower.lean`, `TabNext.lean`, `TabHonest.lean`, `TabInitial.lean`, `CircuitFeasible.lean`, `Machine/Lookup.lean`), their sizes (`TabBounds.lean`), the verifier (`FinalQuery.lean`) and `PCPP.exists_pcpp` (`UniformPCPP.lean`); `exists_uniformTest` no longer has the hypothesis |
 
 Dinur proves the PCP theorem without proximity. For proximity she writes only that "our proofs always
 follows through a 'local-decoding' argument … and so the 'proximity' is easy to maintain. We postpone
@@ -826,10 +841,44 @@ in proportion to the distance of the input from `b`. Together `reject_ge` gives 
 `reject_code` shows that the long code of a satisfying assignment is never rejected. The averages
 used in the analysis are in `Fraction.lean`.
 
-### Not yet proved
+### The PCPP: what is proved
 
-- **The PCPP** (Paradise 2020, Definition 1.9 and Theorem 1.12). It needs PCPPs of polynomial
-  length with a constant number of queries and `O(log n)` randomness for every NP relation. That is
-  the PCP theorem with proximity, plus Paradise's canonical proofs and strong soundness. It is used
-  in the upper bounds of Theorems 1.1, 2.6, 6.4, 7.2, 8.2 and 8.8.
+`PCPP.exists_pcpp` gives, for every relation `R x y` decided in polynomial time whose witnesses
+have length `n x` computed in polynomial time, the objects of `StrongCanonicalPCPP.coded` with
+the same clauses: a verifier `V` and a canonical proof computed in polynomial time, a proof of
+length at most `(|x|+2)^c`, a tape of `c⌈log(|x|+2)⌉` bits, `Q` queries, each a position of the
+word or of the proof, and completeness on every tape. Soundness is the part that Proposition 5.3
+uses: if `y` is at relative distance at least `μ ≤ 1` from every witness, then `y` with any proof
+is rejected with probability at least `α μ`. The paper applies Paradise's theorem only in the proof
+of Proposition 5.3, and that proof uses only this soundness, so every result that needed the PCPP
+is now proved. Paradise's strong canonical soundness (a proof far from the canonical proof of the
+nearest witness is rejected even when `y` is a witness) and smoothness are not proved, and no
+statement uses them.
+
+### The PCPP: where the proof differs from the paper
+
+1. **Dinur's route in place of Paradise's.** The paper cites Paradise. The formalisation follows
+   Dinur's gap amplification instead: Cook–Levin to a circuit, the first constraint graph of the
+   circuit, `⌈log |E(G0)|⌉` rounds, and one test of the final graph. The steps P1–P9 above give the
+   details, and the inner tester is our own (see step P2).
+2. **Proximity through input copies.** Dinur postpones proximity "to the full version". Here it is
+   kept by copies of the input bits, as described above. The final test picks an edge and, with
+   probability one half, also a copy, and compares the copy with the input bit.
+3. **Cook–Levin through a tableau.** The circuit for `R x` comes from the computation table of a
+   program of the machine model on the input `x` with the places of the witness bits left free
+   (`Tableau.lean`, `CookLevin.lean`).
+4. **Explicit numberings.** Every graph of the iteration is numbered: vertices, edges and copies are
+   `Fin` types, with explicit bijections for each step. Finite alphabets and constraints are passed
+   to the machines as indices (`FCode`), and functions of them are computed by bounded lookup
+   (`Machine/Lookup.lean`).
+5. **The rounds on tables.** A round is computed on the table of a graph (`nextTab`), and the honest
+   assignment of the next graph is computed from the table and the assignment (`honestNextD`). The
+   number of vertices, edges and copies grows by a constant factor per round, so after
+   `⌈log |E(G0)|⌉` rounds the tables have polynomial size (`TabBounds.lean`). The vertices that the
+   expander adds take the fixed value `fun _ => false`.
+6. **The tape.** The verifier reads its tape as a number in binary and takes it modulo the number
+   `N` of tests. With `2^r ≥ N` each test has probability at least `1/(2N)`, so the soundness
+   constant is half that of the final test (`half_prob_le_Pr_residue`). The proof is the
+   assignment of the amplified graph, six bits a vertex, and the verifier makes the same 14 queries
+   whatever the answers.
 

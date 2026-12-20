@@ -111,7 +111,7 @@ end Logs
 
 /-- Proposition 5.3 applied to the circuit of Lemma 5.2. The number `q` of probes depends on `δ`,
 and the constant `K` on `δ` and on the bound `A` for the parameters of the sketch. -/
-theorem exists_tableTest (hPCPP : StrongCanonicalPCPP) (A : ℕ) {δ : ℝ} (h₀ : 0 < δ)
+theorem exists_tableTest (A : ℕ) {δ : ℝ} (h₀ : 0 < δ)
     (h₁ : δ < 1 / 4) : ∃ q K : ℕ, 1 ≤ q ∧ ∀ {N m n d τ : ℕ} {T : Type} [Fintype T] [Nonempty T]
       (E : RowCode (1 + m + n)) {raw : Word m → T → Word N → Word n} (_ : SimpleFields raw d),
         1 ≤ N → m ≤ A * Nat.clog 2 (2 * N) → n ≤ A * Nat.clog 2 (2 * N) ^ 2 →
@@ -122,7 +122,7 @@ theorem exists_tableTest (hPCPP : StrongCanonicalPCPP) (A : ℕ) {δ : ℝ} (h�
                   Nat.clog 2 (Q.last + 1) ≤
                     K * (Nat.clog 2 (N + 1) + Nat.clog 2 (C.size + 2)) := by
   classical
-  obtain ⟨q, c, hq, htest⟩ := exists_proximityTest hPCPP h₀ h₁
+  obtain ⟨q, c, hq, htest⟩ := exists_proximityTest h₀ h₁
   obtain ⟨c', hc'⟩ := exists_recogniser A
   refine ⟨q, c * (c' + 2), hq, ?_⟩
   intro N m n d τ T _ _ E raw hraw hN hm hn hd hτ hT C
@@ -276,7 +276,7 @@ end TwoStage
 /-- **Theorem 6.4** with its parameters chosen. The number `3M` of trials, and so the order, depends
 on `ε` alone. The policies are the honest policies of §6 for the circuit `C`. Each question has
 `O_ε(log(N+1) + log(S+2))` bits. -/
-theorem exists_twoStage (hPCPP : StrongCanonicalPCPP) {ε : ℝ} (h₀ : 0 < ε) (h₁ : ε < 1 / 2) :
+theorem exists_twoStage {ε : ℝ} (h₀ : 0 < ε) (h₁ : ε < 1 / 2) :
     ∃ M q K : ℕ, ∃ (_ : NeZero M) (_ : NeZero q), ∀ {N : ℕ} [NeZero N] (C : Circuit N),
       ∃ (P : TwoStage N C.eval) (hq : P.q = q),
         have : NeZero P.q := hq ▸ inferInstance
@@ -289,7 +289,7 @@ theorem exists_twoStage (hPCPP : StrongCanonicalPCPP) {ε : ℝ} (h₀ : 0 < ε)
   obtain ⟨A, hA⟩ := exists_simple_sketch (η := ε / 4) (by linarith) (by linarith)
   have hδ₀ : 0 < ε / 32 := by linarith
   have hδ₁ : ε / 32 < 1 / 4 := by linarith
-  obtain ⟨q, K, hq, htest⟩ := exists_tableTest hPCPP (2 * A + 15) hδ₀ hδ₁
+  obtain ⟨q, K, hq, htest⟩ := exists_tableTest (2 * A + 15) hδ₀ hδ₁
   obtain ⟨M, hM, herr⟩ := exists_trials h₀ hq
   have hM' : NeZero M := ⟨by omega⟩
   have hq' : NeZero q := ⟨by omega⟩
@@ -330,14 +330,14 @@ circuit of size `S` on `N` bits, Construction 6.2 attains (2.2) with at most one
 `B = O_ε(log²(N+1) + log(S+2))`. It uses `6T` two-event chains and two isolated headers, where `T`
 depends only on `ε`." The order is `twoStageOrder M` with `T = 3M`, every reply discloses its full
 past, and every report is sent in a field of fixed width. -/
-theorem two_stages (hPCPP : StrongCanonicalPCPP) {ε : ℝ} (h₀ : 0 < ε) (h₁ : ε < 1 / 2) :
+theorem two_stages {ε : ℝ} (h₀ : 0 < ε) (h₁ : ε < 1 / 2) :
     ∃ (M : ℕ) (K : ℝ), 1 ≤ M ∧ ∀ {N : ℕ}, 1 ≤ N → ∀ (f : Problem N) (C : Circuit N), C.Decides f →
       ∃ (R : twoStageOrder M → Type) (_ : ∀ e, Finite (R e)) (_ : ∀ e, Nonempty (R e))
         (J : Judge (Debate.fullDisclosure (twoStageOrder M) R).Transcript N),
           ((Debate.fullDisclosure (twoStageOrder M) R).protocol J.toRandom).Correct f ε ∧
           ((Debate.fullDisclosure (twoStageOrder M) R).fixedFields.cost : ℝ) ≤
             K * (logb 2 (N + 1) ^ 2 + logb 2 (C.size + 2)) := by
-  obtain ⟨M, q, K, hM, hq, h⟩ := exists_twoStage hPCPP h₀ h₁
+  obtain ⟨M, q, K, hM, hq, h⟩ := exists_twoStage h₀ h₁
   refine ⟨M, K * 4, NeZero.one_le, fun {N} hN f C hC => ?_⟩
   have : NeZero N := ⟨by omega⟩
   obtain ⟨P, rfl, hP, hcost, -⟩ := h C
