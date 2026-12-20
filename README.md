@@ -242,7 +242,8 @@ lake build
 `Axiom audit passed for … project declarations`.
 
 Some files need several gigabytes of memory to compile. `lakefile.toml` stops any single Lean
-process at 4000 MB. Lake compiles several files at once, so the total can be higher. The
+process at 4000 MB, except for the test file, whose audit loads every proof. Lake compiles several
+files at once, so the total can be higher. The
 development was last built in full on macOS (Apple silicon) with 8 GB of memory, one module at a
 time.
 

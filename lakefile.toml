@@ -21,3 +21,6 @@ name = "TrulyConcurrentDebate"
 
 [[lean_lib]]
 name = "TrulyConcurrentDebateTests"
+# The axiom audit loads the proofs of every dependency, Mathlib included. On Linux that exceeds the
+# limit of 4000 MB set above, so this library has no limit (a later `-M` replaces an earlier one).
+weakLeanArgs = ["-M", "0"]
