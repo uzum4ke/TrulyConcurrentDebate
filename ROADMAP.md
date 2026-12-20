@@ -13,10 +13,10 @@ the paper's.
 | 2 | Audit encoding and address counting | Encoding in Theorem 2.6, Proposition 8.1, Lemma 8.3, Proposition 8.4, the one-round `2N`-bit upper bound | None | Done |
 | 3 | Self-play | Proposition 9.1, general part of Theorem 9.2, Examples 9.3–9.4, exact directional security, Proposition E.1 | None | Done |
 | 4 | One public round, `Ω(√N)` | Lemmas 3.2 and 3.6, Appendix B, Theorem 3.1 and Corollary 3.7 at `r = 1` | None | Done |
-| 5 | Any fixed number of rounds | Lemmas 3.3 and 3.4, Corollaries 3.5, 3.7 and 3.8, Theorem 3.1, Remark B.1, bounded-error part of Theorem 1.2 | Switching lemma | Done, assuming the switching lemma |
+| 5 | Any fixed number of rounds | Lemmas 3.3 and 3.4, Corollaries 3.5, 3.7 and 3.8, Theorem 3.1, Remark B.1, bounded-error part of Theorem 1.2 | Switching lemma | Done; the switching lemma is proved in Milestone 10 |
 | 6 | Disagreement sketch | Lemma 4.1, Example 4.2, Appendix C | None | Done |
 | 7 | Local protocols and main separation | §5–7, Theorems 1.1, 2.6 and 8.2, rest of Theorem 9.2, Example 9.5, Appendix D | PCPP | Done, including Proposition 7.3 and the running times in Proposition 5.3; both cited results are proved in Milestone 10 |
-| 8 | Zero-error bounds | Proposition A.2, rest of Theorems 1.2 and 8.2 | Average sensitivity of formulas | Done, assuming the sensitivity bound |
+| 8 | Zero-error bounds | Proposition A.2, rest of Theorems 1.2 and 8.2 | Average sensitivity of formulas | Done; the sensitivity bound is proved in Milestone 10 |
 | 9 | Opening leakage and referee batches | Proposition 4.3, Lemma 8.5, Proposition 8.6, Definition 8.7, Theorem 8.8 | Universal relation, PCPP, maximal leakage | Done; the cited results are proved in Milestone 10 |
 | 10 | Prove the cited results | Switching lemma first | – | Done: the switching lemma, the universal-relation bound, the maximal-leakage formula, Rossman's bound and the proof of proximity behind Proposition 5.3 are proved |
 
@@ -35,10 +35,12 @@ Five results are used by the paper and are not in Mathlib.
 | One-way lower bound for the universal relation | Kapralov et al. 2017, Theorem 1 | Proposition 4.3, Lemma 8.5, Proposition 8.6, Theorem 8.8 | Proved: `universal_relation_bound` |
 | Maximal leakage | Issa, Wagner and Kamath 2020, Theorem 1 | The remark before Proposition 8.6 | Proved: `maximalLeakage_eq` |
 
-A cited result that is not proved appears as an explicit hypothesis of every
-theorem that uses it. It is never declared as an axiom. Once Milestone 10 proves
-it, [Unconditional](TrulyConcurrentDebate/Unconditional.lean) restates the
-theorems that used it without the hypothesis.
+No cited result is declared as an axiom. The switching lemma, Rossman's bound and
+the universal-relation bound are explicit hypotheses of the theorems that use
+them in the files of Milestones 3, 5, 7, 8 and 9. Milestone 10 proves them, and
+[Unconditional](TrulyConcurrentDebate/Unconditional.lean) restates those theorems
+without the hypothesis, under the same names. For a result that rests on one of
+these three, the statement to read is the one in that file.
 
 Lemma 3.4 uses the switching lemma only through `(5pv)^u ≤ 2^(-u)` at
 `p = 1/(32v)`, so any version with a constant up to 16 in place of 5 will do.
@@ -55,8 +57,9 @@ statements.
 The PCPP is proved in the form that the proof of Proposition 5.3 uses
 (`PCPP.exists_pcpp` in [UniformPCPP](TrulyConcurrentDebate/UniformPCPP.lean)).
 `StrongCanonicalPCPP` in [CitedPCPP](TrulyConcurrentDebate/CitedPCPP.lean) still
-states Paradise's theorem with strong canonical soundness, but no theorem takes
-it as a hypothesis any more; see "The PCPP: what is proved" below.
+states Paradise's theorem with strong canonical soundness, but no result of the
+paper assumes it. Only `StrongCanonicalPCPP.coded`, which restates it for
+structured inputs and is not used, has it as a hypothesis; see "The PCPP: what is proved" below.
 
 ## Ground rules
 
@@ -690,9 +693,9 @@ The proof follows Appendix C step by step.
 | Result | Lean | File |
 |---|---|---|
 | Switching lemma | `switching_lemma : SwitchingLemma 16` | [SwitchingProof](TrulyConcurrentDebate/SwitchingProof.lean) |
-| Results of Milestones 5, 7 and 3 without the switching hypothesis | `Unconditional.two_adjacent_layers`, `Unconditional.Task.rpow_le_cost`, `Unconditional.Task.le_rounds`, `Unconditional.changing_disclosure_alone`, `Unconditional.public_balanced_audits` and the rest of the file | [Unconditional](TrulyConcurrentDebate/Unconditional.lean) |
+| Results of Milestones 5, 7 and 3 without the switching hypothesis | `Unconditional.communication_at_fixed_depth` (Theorem 1.1), `Unconditional.exceeding_delegated_authority` (Theorem 2.6), `Unconditional.uniform_inputs` (Remark B.1), `Unconditional.two_adjacent_layers`, `Unconditional.Task.rpow_le_cost`, `Unconditional.Task.le_rounds`, `Unconditional.changing_disclosure_alone`, `Unconditional.public_balanced_audits` and the rest of the file | [Unconditional](TrulyConcurrentDebate/Unconditional.lean) |
 | Universal relation | `universal_relation_bound : UniversalRelationBound` | [URProof](TrulyConcurrentDebate/URProof.lean) |
-| Results of Milestone 9 without the universal-relation hypothesis | `Unconditional.summary_length`, `Unconditional.layer_lower_bound`, `Unconditional.Task.opening_tradeoff`, `Unconditional.Task.one_batch_lower`, `Unconditional.Task.batch_optimum` and the rest of the file | [Unconditional](TrulyConcurrentDebate/Unconditional.lean) |
+| Results of Milestone 9 without the universal-relation hypothesis | `Unconditional.summary_length`, `Unconditional.layer_lower_bound`, `Unconditional.Task.opening_tradeoff`, `Unconditional.opening_tradeoff_layers`, `Unconditional.Task.one_batch_lower`, `Unconditional.one_batch_lower_layers`, `Unconditional.Task.batch_optimum` and the rest of the file | [Unconditional](TrulyConcurrentDebate/Unconditional.lean) |
 | Maximal leakage | `maximalLeakage_eq` | [MaximalLeakage](TrulyConcurrentDebate/MaximalLeakage.lean) |
 | Rossman's random process, restrictions at time `t`, stopping times | `law`, `restr`, `Stopping`, `markov` | [RossmanProcess](TrulyConcurrentDebate/RossmanProcess.lean) |
 | Rossman's Lemma 6 and facts (1) and (2) | `switching_gate`, `averageSensitivity_le_of_hasTree`, `sum_W_averageSensitivity` | [RossmanFacts](TrulyConcurrentDebate/RossmanFacts.lean) |

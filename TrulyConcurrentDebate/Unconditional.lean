@@ -5,6 +5,7 @@ public import TrulyConcurrentDebate.BalancedAudits
 public import TrulyConcurrentDebate.ExactExchange
 public import TrulyConcurrentDebate.Matched
 public import TrulyConcurrentDebate.Sampling
+public import TrulyConcurrentDebate.UniformInputs
 public import TrulyConcurrentDebate.URProof
 public import TrulyConcurrentDebate.BatchLower
 public import TrulyConcurrentDebate.OpeningRemarks
@@ -133,6 +134,70 @@ theorem Task.rpow_le_optimal_full {T : Task} (hT : T.Interior)
       ((⌈c * (N : ℝ) ^ (1 / roundExponent O.height : ℝ)⌉₊ : ℕ) : ℕ∞) ≤
         (Disclosure.full O).cost ε (T.problem N) :=
   TrulyConcurrentDebate.Task.rpow_le_optimal_full switching_lemma hT hround hO h₀ hε
+
+/-- The common conclusion of Theorems 1.1 and 2.6 for an interior task, with the switching lemma
+proved. -/
+theorem Task.separated {T : Task} (hT : T.Interior) {ε : ℝ} (h₀ : 0 < ε) (h₁ : ε < 1 / 2) :
+    T.Separated ε :=
+  TrulyConcurrentDebate.Task.separated switching_lemma hT h₀ h₁
+
+/-- **Theorem 1.1** (communication at fixed depth), with the switching lemma proved. -/
+theorem communication_at_fixed_depth {ε : ℝ} (h₀ : 0 < ε) (h₁ : ε < 1 / 2) :
+    Task.parity.Separated ε ∧ ∀ θ : ℝ, 0 < θ → θ < 1 → (Task.threshold θ).Separated ε :=
+  TrulyConcurrentDebate.communication_at_fixed_depth switching_lemma h₀ h₁
+
+/-- **Theorem 2.6** (exceeding delegated authority), with the switching lemma proved. -/
+theorem exceeding_delegated_authority {ε : ℝ} (h₀ : 0 < ε) (h₁ : ε < 1 / 2) :
+    Task.audit.Separated ε :=
+  TrulyConcurrentDebate.exceeding_delegated_authority switching_lemma h₀ h₁
+
+/-- **Remark B.1** (uniform inputs), with the switching lemma proved. -/
+theorem uniform_inputs {r : ℕ} (hr : 1 ≤ r) {γ : ℝ} (h₀ : 0 < γ)
+    (h₁ : γ ≤ 1 / 2) : ∃ c : ℝ, 0 < c ∧ ∀ (n : ℕ) (D : PublicDebate r) (J : RandomJudge D.Path n)
+      (E : D.PaidBits), expect (uniform (Word n))
+        (fun z => |(D.protocol J).value z - bit (parity z)|) ≤ 1 / 2 - γ →
+          c * (n : ℝ) ^ (1 / roundExponent r : ℝ) ≤ E.cost + 1 :=
+  TrulyConcurrentDebate.uniform_inputs switching_lemma hr h₀ h₁
+
+/-- The value of a cheap public debate has mean error tending to one half on balanced audits, with
+the switching lemma proved. -/
+theorem tendsto_valueError_balanced {r : ℕ} (hr : 1 ≤ r) {ι : Type*}
+    {l : Filter ι} {N : ι → ℕ} (hN : ∀ k, 3 ≤ N k) (hlim : Tendsto N l atTop)
+    (D : ι → PublicDebate r) (J : ∀ k, RandomJudge (D k).Path (N k)) (E : ∀ k, (D k).PaidBits)
+    (hcost : (fun k => ((E k).cost : ℝ)) =o[l] fun k => (N k : ℝ) ^ (1 / roundExponent r : ℝ)) :
+    Tendsto (fun k => |((D k).protocol (J k)).valueError (balanced (hN k)) - 1 / 2|) l (𝓝 0) :=
+  TrulyConcurrentDebate.tendsto_valueError_balanced switching_lemma hr hN hlim D J E hcost
+
+/-- The bound for every one-way protocol that finds a differing coordinate of every pair of distinct
+words with a fixed positive probability, with the universal-relation bound proved. -/
+theorem ur_lower_bound {s : ℝ} (hs : 0 < s) :
+    ∃ c : ℝ, 0 < c ∧ ∃ n₀ : ℕ, ∀ n : ℕ, n₀ ≤ n → ∀ P : OneWay (Word n) (Word n) n,
+      (∀ x y : Word n, x ≠ y → s ≤ Pr (P.output x y) {i | x i ≠ y i}) →
+      c * logb 2 n ^ 2 ≤ P.bits :=
+  TrulyConcurrentDebate.ur_lower_bound universal_relation_bound hs
+
+/-- **Proposition 8.6** on two adjacent layers, with the universal-relation bound proved. -/
+theorem opening_tradeoff_layers {θ α ε : ℝ} (hθ : 0 < θ) (hα : 0 < α) (hε : ε < 1 / 2) :
+    ∃ c : ℝ, 0 < c ∧ ∃ N₀ : ℕ, ∀ N n t : ℕ, N₀ ≤ N → α * N ≤ n → t ≤ n → θ * n ≤ t →
+      θ * n ≤ (n - t : ℕ) → ∀ (σ : Substitution n N) {O : LabelledOrder} (D : Debate O),
+        O.height ≤ 2 → ∀ (J : Judge D.Transcript N) (E : Encoding D.Transcript)
+          (w : ∀ i, layerRecords σ t i → D.MixedPolicy i),
+          (∀ i (z : layerRecords σ t i),
+            (D.protocol J.toRandom).SecuresWith z.val i i.answer ε (w i z)) →
+            ∀ i : Advocate, c * logb 2 N ^ 2 ≤ logb 2 (Nat.card (D.FirstTuple i)) +
+                ⌈D.leakage (w i.opp)⌉₊ * logb 2 (Nat.card (D.SecondTuple i)) + 1 ∧
+              c * logb 2 N ^ 2 ≤ (E.cost + 1) * D.leakage (w i.opp) :=
+  TrulyConcurrentDebate.opening_tradeoff_layers universal_relation_bound hθ hα hε
+
+/-- **Theorem 8.8**, the lower bound for one batch on two adjacent layers, with the
+universal-relation bound proved. -/
+theorem one_batch_lower_layers {θ α ε : ℝ} (hθ : 0 < θ) (hα : 0 < α) (hε : ε < 1 / 2) :
+    ∃ c : ℝ, 0 < c ∧ ∃ N₀ : ℕ, ∀ N n t : ℕ, N₀ ≤ N → α * N ≤ n → t ≤ n → θ * n ≤ t →
+      θ * n ≤ (n - t : ℕ) → ∀ (σ : Substitution n N) (P : Batches N 1)
+        (E : Encoding P.Interaction) (w : ∀ i, layerRecords σ t i → PMF (P.Plan i)),
+        (∀ i (z : layerRecords σ t i), P.protocol.SecuresWith z.val i i.answer ε (w i z)) →
+          c * logb 2 N ^ 2 ≤ E.cost + 1 :=
+  TrulyConcurrentDebate.one_batch_lower_layers universal_relation_bound hθ hα hε
 
 /-- **Theorem 8.2** (changing disclosure alone) at bounded error, with the switching lemma proved.
 -/

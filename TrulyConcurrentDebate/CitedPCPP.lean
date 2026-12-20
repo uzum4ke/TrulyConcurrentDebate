@@ -8,8 +8,9 @@ public import TrulyConcurrentDebate.Table
 # The cited theorem on proofs of proximity, with running times
 
 Proposition 5.3 rests on a theorem of Paradise about every NP relation. `StrongCanonicalPCPP` states
-it for relations on words, with the running times that Propositions 5.3 and 7.3 use. It is a
-hypothesis of the results that need it and never an axiom.
+it for relations on words, with the running times that Propositions 5.3 and 7.3 use. It is not an
+axiom, and no result of the paper assumes it: the part that Proposition 5.3 uses is proved as
+`PCPP.exists_pcpp` in `UniformPCPP`. The statement is kept to compare that part with the source.
 -/
 
 @[expose] public section

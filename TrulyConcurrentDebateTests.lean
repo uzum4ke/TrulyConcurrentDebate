@@ -321,6 +321,20 @@ example {γ : ℝ} (h₀ : 0 < γ) (h₁ : γ ≤ 1 / 2) : ∃ c : ℝ, 0 < c �
         c * √n ≤ E.cost + 1 :=
   uniform_inputs_one_round h₀ h₁
 
+example {r : ℕ} (hr : 1 ≤ r) {γ : ℝ} (h₀ : 0 < γ) (h₁ : γ ≤ 1 / 2) : ∃ c : ℝ, 0 < c ∧
+    ∀ (n : ℕ) (D : PublicDebate r) (J : RandomJudge D.Path n) (E : D.PaidBits),
+      expect (uniform (Word n)) (fun z => |(D.protocol J).value z - bit (parity z)|) ≤ 1 / 2 - γ →
+        c * (n : ℝ) ^ (1 / (if r = 1 then 2 else 4 * r - 3 : ℕ) : ℝ) ≤ E.cost + 1 :=
+  Unconditional.uniform_inputs hr h₀ h₁
+
+/-! ### Proposition 5.3 -/
+
+example {δ : ℝ} (hδ : 0 < δ) (hδ' : δ < 1 / 4) :
+    ∃ q c : ℕ, 1 ≤ q ∧ ∀ (n : ℕ) (K : Circuit n),
+      ∃ Q : ProximityTest (Fin n) (fun W => K.eval W = true) δ q,
+        Q.tape ≤ c * Nat.clog 2 (n + K.size + 2) ∧ Q.last + 1 ≤ (n + K.size + 2) ^ c :=
+  exists_proximityTest hδ hδ'
+
 /-! ### Lemma 4.1 and Example C.1 -/
 
 example {N ℓ : ℕ} {V C H : Type} (S : Sketch N ℓ V C H) (v : V) (x x' : Word N) :
@@ -342,7 +356,7 @@ example : ∃ S : Sketch (10 ^ 6) 21 (Word 9442) (Word 4704) (Word 7800),
       1 - 1 / 40 ≤ Pr (uniform (Word 9442)) {v | S.Recovers v x x'} :=
   SeedLength.seed_length
 
-/-! ### The two other cited results, as they are assumed -/
+/-! ### The two other cited results, as they are stated -/
 
 open Machine in
 example : StrongCanonicalPCPP ↔ ∀ (R : List Bool → List Bool → Bool) (n : List Bool → ℕ),
@@ -430,6 +444,20 @@ example (hs : SwitchingLemma 16) {ε : ℝ} (h₀ : 0 < ε)
     (h₁ : ε < 1 / 2) : Conclusion (fun N => (AuditEncoding.schedule (auditSize N) N).fixedTotals
       (2 * auditSize N - 1)) ε :=
   Conclusion.of_separated (exceeding_delegated_authority hs h₀ h₁)
+
+/-! The same two theorems with every cited result proved. -/
+
+example {ε : ℝ} (h₀ : 0 < ε) (h₁ : ε < 1 / 2) :
+    Conclusion (fun N => .total (parity (N := N))) ε ∧
+      ∀ θ : ℝ, 0 < θ → θ < 1 → Conclusion (fun N => .total (threshold (N := N) ⌈θ * N⌉₊)) ε :=
+  (Unconditional.communication_at_fixed_depth h₀ h₁).imp
+    (Conclusion.of_separated (T := .parity))
+    fun h θ hθ₀ hθ₁ => Conclusion.of_separated (T := .threshold θ) (h θ hθ₀ hθ₁)
+
+example {ε : ℝ} (h₀ : 0 < ε) (h₁ : ε < 1 / 2) :
+    Conclusion (fun N => (AuditEncoding.schedule (auditSize N) N).fixedTotals
+      (2 * auditSize N - 1)) ε :=
+  Conclusion.of_separated (Unconditional.exceeding_delegated_authority h₀ h₁)
 
 end
 
