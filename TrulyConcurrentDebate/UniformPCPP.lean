@@ -283,7 +283,7 @@ theorem sound (hC : ∀ x (w : Word (S.n x)), (S.circ x).eval w = R x w.list) (x
       (Nat.mod_lt _ hpos)]
     · simp [bad]
     · rw [List.getD_append _ _ _ _ (by simp), Word.getD_list]
-    · rw [List.getD_append_right _ _ _ _ (by simp), Word.length_list,
+    · rw [List.getD_append_right _ _ _ _ (by rw [Word.length_list]; omega), Word.length_list,
         show S.n x + 6 * v.val + k.val - S.n x = 6 * v.val + k.val by omega]
       exact Word.getD_list P ⟨6 * v + k, _⟩ false
   rw [hset]
@@ -294,6 +294,210 @@ theorem sound (hC : ∀ x (w : Word (S.n x)), (S.circ x).eval w = R x w.list) (x
   rw [h₁]
   linarith
 
+/-! ### Sizes -/
+
+theorem initial_nE_pos (x : X) : 0 < (initial (S.circ x)).nE :=
+  Nat.add_pos_right _ (Nat.succ_pos _)
+
+theorem msize_iterate_le (x : X) {i : ℕ} (hi : i ≤ S.rds x) :
+    (next^[i] (initial (S.circ x))).msize ≤ S.bound x :=
+  msize_rounds_le (good_initial _) hi (S.initial_nE_pos x)
+
+theorem tabBound_mono {m M M' : ℕ} (h : M ≤ M') : tabBound m M ≤ tabBound m M' :=
+  Nat.mul_le_mul_left _ (Nat.pow_le_pow_left (by omega) 2)
+
+theorem size_finalTab_iterate (x : X) {i : ℕ} (hi : i ≤ S.rds x) :
+    size (nextTab^[i] (S.tab0 x)) ≤ tabBound (S.n x) (S.bound x) := by
+  rw [tab0_eq, nextTab_iterate (good_initial _)]
+  exact (size_tab_le _ (good_iterate (good_initial _) i).copies).trans
+    (tabBound_mono (S.msize_iterate_le x hi))
+
+/-- A bound on the sizes of the honest tables. -/
+noncomputable def hbound (x : X) : ℕ :=
+  2 * tabBound (S.n x) (S.bound x) + (S.bound x * (2 * Nat.card Bits + 2) + 1) + 1
+
+theorem size_honest_iterate (x : X) (y : List Bool) {i : ℕ} (hi : i ≤ S.rds x) :
+    size (hStepD^[i] (S.tab0 x, Tab0.honest0D (S.n x) (S.sz x) (S.ent x) y)) ≤ S.hbound x := by
+  rw [start_eq, hStepD_iterate (good_initial _), size_prod]
+  have e₁ := S.honestStep_iterate_eq x y i
+  have hm : (honestStep^[i] (S.start x y)).1.msize ≤ S.bound x := by
+    rw [e₁]
+    exact S.msize_iterate_le x hi
+  have hg : (honestStep^[i] (S.start x y)).1.Good := by
+    rw [e₁]
+    exact good_iterate (good_initial _) i
+  have h₁ := (size_tab_le _ hg.copies).trans (tabBound_mono (m := S.n x) hm)
+  have h₂ := size_sTab_le (honestStep^[i] (S.start x y)).2
+  have h₃ : (honestStep^[i] (S.start x y)).1.nV * (2 * Nat.card Bits + 2) ≤
+      S.bound x * (2 * Nat.card Bits + 2) :=
+    Nat.mul_le_mul_right _ (le_trans (by unfold msize; omega) hm)
+  unfold hbound
+  omega
+
+/-- A bound on the length of the proof and on the number of tests. -/
+noncomputable def gbound (x : X) : ℕ := 6 * S.bound x + S.bound x * (S.n x * S.bound x + 1)
+
+theorem msize_amplified_le (x : X) : (amplified (S.circ x)).msize ≤ S.bound x :=
+  S.msize_iterate_le x le_rfl
+
+theorem last_le (x : X) : S.last x ≤ S.gbound x := by
+  have h := S.msize_amplified_le x
+  unfold msize at h
+  unfold last gbound
+  omega
+
+theorem nTest_le (x : X) :
+    (amplified (S.circ x)).nE * (S.n x * (amplified (S.circ x)).nR + 1) ≤ S.gbound x := by
+  have h := S.msize_amplified_le x
+  unfold msize at h
+  have h₁ : (amplified (S.circ x)).nE * (S.n x * (amplified (S.circ x)).nR + 1) ≤
+      S.bound x * (S.n x * S.bound x + 1) :=
+    Nat.mul_le_mul (by omega) (Nat.add_le_add_right (Nat.mul_le_mul_left _ (by omega)) _)
+  unfold gbound
+  omega
+
+theorem nTest_pos (x : X) : 0 < nTestD (S.finalTab x) := by
+  rw [finalTab_eq, nTestD_tab]
+  exact Nat.mul_pos (nE_amplified_pos _) (Nat.succ_pos _)
+
+/-! ### Polynomial time -/
+
+section Feasible
+
+variable (hn : PolyTime S.n) {α : Type} [Coded α] {g : Memory × α → X} (hg : Feasible g)
+include hn hg
+
+theorem feasible_n : Feasible fun x => S.n (g x) := hn.call hg
+
+theorem feasible_pat : Feasible fun x => S.pat (g x) := by
+  have h₁ := S.feasible_n hn hg
+  have h₂ : Feasible fun x => enc (g x) := hg.toRaw.word.of_eq fun _ => rfl
+  unfold pat CookLevin.patOf Machine.double
+  fun_prop
+
+theorem feasible_time : Feasible fun x => S.time (g x) := by
+  have h₁ := S.feasible_n hn hg
+  have h₂ := hg.size
+  have h₃ : Feasible fun x => 2 * size (g x) + 4 * S.n (g x) + 4 := by fun_prop
+  exact h₃.powConst _
+
+theorem feasible_sz : Feasible fun x => S.sz (g x) :=
+  CookLevin.feasible_size S.prog (S.feasible_pat hn hg) (S.feasible_time hn hg)
+
+theorem feasible_ent : Feasible fun y : Memory × (α × ℕ) => S.ent (g (y.1, y.2.1)) y.2.2 :=
+  CookLevin.feasible_entry S.prog (S.feasible_pat hn hg.under) (S.feasible_time hn hg.under)
+    Feasible.arg.snd
+
+theorem feasible_tab0 : Feasible fun x => S.tab0 (g x) :=
+  Tab0.feasible_initTab (S.feasible_n hn hg) (S.feasible_sz hn hg) (S.feasible_ent hn hg)
+    ((S.feasible_sz hn hg).sub (.const 1))
+
+theorem feasible_rds : Feasible fun x => S.rds (g x) := by
+  have h₁ := S.feasible_n hn hg
+  have h₂ := S.feasible_sz hn hg
+  have h₃ : Feasible fun x => S.sz (g x) * 2 + (S.n (g x) + 1) := by fun_prop
+  exact h₃.clog
+
+theorem feasible_bound : Feasible fun x => S.bound (g x) := by
+  have h₁ := S.feasible_n hn hg
+  have h₂ := S.feasible_sz hn hg
+  have h₃ : Feasible fun x => 2 * (S.sz (g x) * 2 + (S.n (g x) + 1)) := by fun_prop
+  have h₄ := h₃.powConst roundG
+  unfold bound
+  fun_prop
+
+theorem feasible_tabBound : Feasible fun x => tabBound (S.n (g x)) (S.bound (g x)) := by
+  have h₁ := S.feasible_n hn hg
+  have h₂ := S.feasible_bound hn hg
+  have h₃ : Feasible fun x => S.n (g x) + S.bound (g x) + Nat.card Con + 2 := by fun_prop
+  have h₄ := h₃.powConst 2
+  unfold tabBound
+  fun_prop
+
+theorem feasible_hbound : Feasible fun x => S.hbound (g x) := by
+  have h₁ := S.feasible_tabBound hn hg
+  have h₂ := S.feasible_bound hn hg
+  unfold hbound
+  fun_prop
+
+theorem feasible_gbound : Feasible fun x => S.gbound (g x) := by
+  have h₁ := S.feasible_n hn hg
+  have h₂ := S.feasible_bound hn hg
+  unfold gbound
+  fun_prop
+
+theorem feasible_finalTab : Feasible fun x => S.finalTab (g x) := by
+  obtain ⟨b, hb, hB⟩ := (S.feasible_tabBound hn hg).poly_bound
+  exact Feasible.iterate (h := fun _ => nextTab) (feasible_nextTab Feasible.arg.snd)
+    (S.feasible_rds hn hg) (S.feasible_tab0 hn hg) hb
+    fun x i hi => (S.size_finalTab_iterate (g x) hi).trans (hB x)
+
+theorem feasible_honest {u : Memory × α → List Bool} (hu : Feasible u) :
+    Feasible fun x => S.honest (g x, u x) := by
+  obtain ⟨b, hb, hB⟩ := (S.feasible_hbound hn hg).poly_bound
+  exact Feasible.iterate (h := fun _ => hStepD) (feasible_hStepD Feasible.arg.snd)
+    (S.feasible_rds hn hg) ((S.feasible_tab0 hn hg).pair (Tab0.feasible_honest0D
+      (S.feasible_n hn hg) (S.feasible_sz hn hg) (S.feasible_ent hn hg) hu)) hb
+    fun x i hi => (S.size_honest_iterate (g x) (u x) hi).trans (hB x)
+
+theorem feasible_canonical {u : Memory × α → List Bool} (hu : Feasible u) :
+    Feasible fun x => S.canonical (g x, u x) := by
+  unfold canonical
+  exact Feasible.flatMap (Feasible.fcode Feasible.arg.snd fun a => List.ofFn a)
+    (S.feasible_honest hn hg hu).snd
+
+theorem feasible_ver {ρ a : Memory × α → List Bool} (hρ : Feasible ρ) (ha : Feasible a) :
+    Feasible fun x => S.ver (g x, (ρ x, a x)) := by
+  have hT := S.feasible_finalTab hn hg
+  have ht := feasible_residue (feasible_nTestD hT) (fun x => S.nTest_pos (g x)) hρ
+  unfold ver
+  exact Feasible.ite (ha.length.decide_lt (.const 14)) (feasible_queryD hT ht ha.length).sumInl
+    (feasible_acceptD hT ht ha).sumInr
+
+end Feasible
+
 end Setup
+
+/-- **The proof of proximity behind Proposition 5.3**, proved for every relation decided in
+polynomial time. It is the form of `StrongCanonicalPCPP.coded` that the proof of Proposition 5.3
+uses: the same verifier, canonical proof, bounds and completeness, with soundness for words at
+distance at least `μ` from every witness, whatever the proof. -/
+theorem exists_pcpp {X : Type} [Coded X] {R : X → List Bool → Bool} {n : X → ℕ}
+    (hR : PolyTime fun x : X × List Bool => R x.1 x.2) (hn : PolyTime n)
+    (hlen : ∀ x y, R x y = true → y.length = n x) :
+    ∃ (α : ℝ) (Q c : ℕ) (p : X → ℕ) (canonical : X × List Bool → List Bool)
+      (V : X × (List Bool × List Bool) → ℕ ⊕ Bool),
+      0 < α ∧ PolyTime canonical ∧ PolyTime V ∧
+      (∀ x, p x ≤ (size x + 2) ^ c) ∧
+      (∀ x y, R x y = true → (canonical (x, y)).length = p x) ∧
+      (∀ x (ρ : Word (c * Nat.clog 2 (size x + 2))) (a : List Bool) (i : ℕ), a.length < Q →
+        V (x, (ρ.list, a)) = .inl i → i < n x + p x) ∧
+      (∀ x y, R x y = true → ∀ ρ : Word (c * Nat.clog 2 (size x + 2)),
+        verdict (fun a => V (x, (ρ.list, a))) (fun i => (y ++ canonical (x, y)).getD i false) Q [] =
+          true) ∧
+      ∀ x (y : Word (n x)) (P : Word (p x)) (μ : ℝ), μ ≤ 1 →
+        (∀ y' : Word (n x), R x y'.list = true → μ ≤ relDist y y') →
+        α * μ ≤ Pr (uniform (Word (c * Nat.clog 2 (size x + 2))))
+          {ρ | verdict (fun a => V (x, (ρ.list, a)))
+            (fun i => (y.list ++ P.list).getD i false) Q [] = false} := by
+  obtain ⟨prog, k, hprog⟩ := CookLevin.exists_circuit hR
+  let S : Setup X := ⟨n, prog, k⟩
+  have hC : ∀ x (w : Word (S.n x)), (S.circ x).eval w = R x w.list := fun x w => hprog x (n x) w
+  obtain ⟨b, ⟨c, hc⟩, hb⟩ := (S.feasible_gbound hn (g := fun x : Memory × X => x.2)
+    Feasible.arg).poly_bound
+  have hg (x : X) : S.gbound x ≤ (size x + 2) ^ c := (hb (fun _ => false, x)).trans (hc _)
+  refine ⟨NGraph.finalα / 2, 14, c, S.last, S.canonical, S.ver,
+    by have := NGraph.finalα_pos; positivity, ?_, ?_, fun x => (S.last_le x).trans (hg x),
+    fun x y _ => S.length_canonical x y, fun x ρ a i _ h => S.ver_lt x ρ.list a i h,
+    fun x y hy ρ => S.complete hC hlen hy ρ.list,
+    fun x y P μ hμ hfar => S.sound hC x y P hμ hfar ?_⟩
+  · exact Feasible.polyTime (S.feasible_canonical hn Feasible.arg.fst Feasible.arg.snd)
+  · exact Feasible.polyTime
+      (S.feasible_ver hn Feasible.arg.fst Feasible.arg.snd.fst Feasible.arg.snd.snd)
+  · calc _ ≤ S.gbound x := S.nTest_le x
+      _ ≤ (size x + 2) ^ c := hg x
+      _ ≤ (2 ^ Nat.clog 2 (size x + 2)) ^ c :=
+        Nat.pow_le_pow_left (Nat.le_pow_clog (by norm_num) _) _
+      _ = 2 ^ (c * Nat.clog 2 (size x + 2)) := by rw [← pow_mul, mul_comm]
 
 end TrulyConcurrentDebate.PCPP
